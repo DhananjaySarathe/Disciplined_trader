@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Disciplined Trader — Interactive Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAF7F1;
+  --bg2:#F4F0E6;
+  --card:#FFFFFF;
+  --card2:#FBF9F4;
+  --line:#E6E0D3;
+  --line2:#D6CEBD;
+  --text:#20242E;
+  --muted:#5B6270;
+  --market:#157A4A;
+  --market-dim:rgba(21,122,74,.08);
+  --mind:#96660A;
+  --mind-dim:rgba(150,102,10,.08);
+  --loss:#C43D2F;
+  --loss-dim:rgba(196,61,47,.08);
+  --focus:#2B6CB0;
+  --focus-dim:rgba(43,108,176,.08);
+  --display:'Inter',system-ui,-apple-system,sans-serif;
+  --body:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:17px;scroll-behavior:smooth}
+body{font-family:var(--body);background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:rgba(21,122,74,.18)}
+h1,h2,h3{font-family:var(--display);color:var(--text);letter-spacing:-.015em}
+p{line-height:1.85;font-size:1.02rem}
+a{color:var(--focus);text-decoration-thickness:1px;text-underline-offset:3px}
+button{font-family:var(--display);cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+[id]{scroll-margin-top:70px}
+
+/* reading progress */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--market),var(--mind));z-index:60}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(250,247,241,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:860px;margin:0 auto;padding:11px 20px;display:flex;align-items:center;gap:18px}
+.brand{font-family:var(--display);font-weight:700;font-size:.92rem;white-space:nowrap;color:var(--text)}
+.brand b{color:var(--market)}
+.navlinks{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{font-family:var(--display);font-weight:600;font-size:.78rem;color:var(--muted);text-decoration:none;padding:6px 10px;border-radius:7px;white-space:nowrap}
+.navlinks a:hover{color:var(--text);background:var(--bg2)}
+
+.wrap{max-width:780px;margin:0 auto;padding:0 20px}
+
+/* hero */
+.hero{padding:58px 0 30px}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin-bottom:16px}
+.eyebrow .tick{color:var(--market)}
+h1{font-size:2.35rem;line-height:1.14;font-weight:800;margin-bottom:16px}
+h1 .mkt{color:var(--market)}
+h1 .mnd{color:var(--mind)}
+.hero-sub{color:var(--muted);font-size:1.08rem;max-width:640px;margin-bottom:26px;line-height:1.8}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:12px 2px 8px}
+.legend span{font-family:var(--mono);font-size:.72rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--loss);display:inline-block}
+.dot.g{background:var(--market)}
+
+/* chart frames */
+.chart-frame{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 10px;box-shadow:0 1px 3px rgba(32,36,46,.05)}
+.chart-frame svg{width:100%;height:auto;display:block}
+.frame-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.frame-title{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;color:var(--text);font-weight:600;text-transform:uppercase}
+.frame-hint{font-family:var(--mono);font-size:.68rem;color:var(--muted)}
+.caption-box{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:14px 16px;margin-top:12px}
+.caption-box .who{font-family:var(--mono);font-size:.73rem;font-weight:600;letter-spacing:.08em;display:block;margin-bottom:6px}
+.caption-box p{font-size:.99rem;line-height:1.75;color:var(--text)}
+
+/* part headers */
+.part-header{margin:70px 0 8px;padding-top:34px;border-top:2px solid var(--line2)}
+.part-tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.part-tag::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--focus)}
+.part-tag.p1::before{background:var(--focus)}
+.part-tag.p2::before{background:var(--market)}
+.part-tag.p3::before{background:var(--mind)}
+.part-tag.p4::before{background:linear-gradient(135deg,var(--market),var(--mind))}
+.part-header h2{font-size:1.72rem;font-weight:800;margin-bottom:10px}
+.part-sub{color:var(--muted);font-size:1.04rem;max-width:640px;line-height:1.8}
+
+/* chapters */
+.chapter{margin:44px 0 54px;padding-top:30px;border-top:1px solid var(--line)}
+.kicker{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+.chnum{font-family:var(--mono);font-size:.95rem;font-weight:600;color:var(--muted)}
+.chpart{font-family:var(--mono);font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--market);border:1px solid var(--line2);border-radius:999px;padding:2px 9px;background:var(--card)}
+.chpart.p1{color:var(--focus)}
+.p3wrap .chpart{color:var(--mind)}
+.chpart.p4{color:var(--mind)}
+.chapter h3{font-size:1.42rem;font-weight:750;margin-bottom:16px;line-height:1.25}
+.idea{border-left:3px solid var(--focus);background:var(--focus-dim);border-radius:0 10px 10px 0;padding:13px 16px;margin:0 0 18px;font-size:1rem;line-height:1.75}
+.idea.p2{border-left-color:var(--market);background:var(--market-dim)}
+.idea.p3{border-left-color:var(--mind);background:var(--mind-dim)}
+.idea.p4{border-left-color:var(--mind);background:linear-gradient(90deg,var(--market-dim),var(--mind-dim))}
+.chapter>p{margin-bottom:16px;color:var(--text)}
+.chapter>p b,.chapter>p strong{font-weight:600;color:var(--text)}
+.takeaway{border:1px solid var(--line2);background:var(--card);border-radius:12px;padding:16px 18px 15px;margin-top:22px;font-size:1rem;line-height:1.75;box-shadow:0 1px 3px rgba(32,36,46,.04)}
+.takeaway::before{content:"TAKEAWAY";display:block;font-family:var(--mono);font-size:.68rem;letter-spacing:.16em;color:var(--market);font-weight:600;margin-bottom:7px}
+.p3wrap .takeaway::before{color:var(--mind)}
+
+/* widgets */
+.widget{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:22px 0;box-shadow:0 1px 3px rgba(32,36,46,.05)}
+.widget-title{font-family:var(--mono);font-size:.73rem;letter-spacing:.11em;text-transform:uppercase;color:var(--text);font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.widget-title::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--market)}
+.p3wrap .widget-title::before{background:var(--mind)}
+.widget svg{width:100%;height:auto;display:block;border-radius:8px}
+
+/* buttons */
+.btn{background:var(--card);border:1.5px solid var(--line2);color:var(--text);border-radius:9px;padding:9px 15px;font-size:.85rem;font-weight:600;transition:background .15s,border-color .15s,transform .1s}
+.btn:hover{background:var(--bg2);border-color:var(--muted)}
+.btn:active{transform:translateY(1px)}
+.btn.green{border-color:rgba(21,122,74,.45);color:var(--market)}
+.btn.amber{border-color:rgba(150,102,10,.45);color:var(--mind)}
+.btn.red{border-color:rgba(196,61,47,.45);color:var(--loss)}
+.btn.solid-green{background:var(--market);border-color:var(--market);color:#fff}
+.btn.solid-amber{background:var(--mind);border-color:var(--mind);color:#fff}
+.btnrow{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 4px}
+
+/* segmented controls */
+.seg{display:inline-flex;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;padding:3px;gap:3px;flex-wrap:wrap}
+.seg button{background:transparent;border:0;border-radius:8px;padding:7px 13px;font-size:.8rem;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--text);color:#FAF7F1}
+.seg.gr button.on{background:var(--market);color:#fff}
+.seg.am button.on{background:var(--mind);color:#fff}
+
+/* sliders */
+input[type=range]{width:100%;accent-color:var(--market);height:26px}
+.p3wrap input[type=range]{accent-color:var(--mind)}
+.slider-labels{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.68rem;color:var(--muted);margin-top:2px}
+
+/* flip cards */
+.flipgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:11px;margin:14px 0}
+.flip{text-align:left;background:var(--card);border:1.5px solid var(--line2);border-radius:12px;padding:14px 15px;min-height:132px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s,background .15s}
+.flip .tag{font-family:var(--mono);font-size:.64rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.flip .txt{font-family:var(--body);font-size:.95rem;line-height:1.6;color:var(--text)}
+.flip .hintline{margin-top:auto;font-family:var(--mono);font-size:.66rem;color:var(--muted)}
+.flip.flipped{border-color:var(--market);background:var(--market-dim)}
+.flip.flipped .tag{color:var(--market)}
+
+/* compare table */
+.compare{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:16px 0;background:var(--card)}
+.compare .row{display:grid;grid-template-columns:92px 1fr 1fr;border-top:1px solid var(--line)}
+.compare .row:first-child{border-top:0}
+.compare .lbl{font-family:var(--mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:12px 10px;background:var(--card2)}
+.compare .cas{font-size:.9rem;line-height:1.6;padding:12px;border-left:1px solid var(--line)}
+.compare .mkt{font-size:.9rem;line-height:1.6;padding:12px;border-left:1px solid var(--line);background:var(--mind-dim)}
+.compare .head{background:var(--bg2)}
+.compare .head .cas,.compare .head .mkt{font-family:var(--display);font-weight:700;font-size:.8rem;background:transparent}
+
+/* readouts + meters */
+.readout{font-family:var(--mono);font-weight:600;font-size:1.05rem}
+.readout.up{color:var(--market)}
+.readout.dn{color:var(--loss)}
+.readout.flat{color:var(--muted)}
+.meter{height:12px;background:var(--bg2);border:1px solid var(--line2);border-radius:999px;overflow:hidden;position:relative}
+.meter .fillL{height:100%;background:var(--market);border-radius:999px;transition:width .35s ease}
+.meter .fillR{height:100%;background:var(--loss);border-radius:999px;transition:width .35s ease}
+.meter.charge .fillL{background:linear-gradient(90deg,var(--loss),#E08A3C)}
+
+/* stepper */
+.stepper{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:14px 0}
+.step{text-align:left;background:var(--card);border:1.5px solid var(--line2);border-radius:11px;padding:12px 13px;display:flex;flex-direction:column;gap:5px}
+.step .n{font-family:var(--mono);font-size:.66rem;letter-spacing:.12em;color:var(--muted);font-weight:600}
+.step .t{font-size:.85rem;font-weight:650;line-height:1.35;color:var(--text)}
+.step.on{border-color:var(--market);background:var(--market-dim)}
+.step.on .n{color:var(--market)}
+@media(max-width:640px){
+  .stepper{grid-template-columns:1fr}
+  .compare .row{grid-template-columns:78px 1fr 1fr}
+  .compare .cas,.compare .mkt{font-size:.82rem;padding:10px 8px}
+}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{font-family:var(--display);font-weight:600;font-size:.8rem;padding:7px 13px;border-radius:999px;background:var(--card);border:1.5px solid var(--line2);color:var(--text)}
+.chip.plus{border-color:rgba(21,122,74,.4)}
+.chip.minus{border-color:rgba(196,61,47,.4)}
+.chip.on{background:var(--mind);border-color:var(--mind);color:#fff}
+.loop-svg text{font-family:var(--mono)}
+
+/* ch14 exercises */
+.iam-input{display:flex;gap:8px;margin:10px 0}
+.iam-input input{flex:1;background:var(--card);border:1.5px solid var(--line2);border-radius:9px;padding:10px 13px;color:var(--text);font-family:var(--body);font-size:.95rem}
+.iam-list{list-style:none;margin:10px 0 6px}
+.iam-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px 13px;margin-bottom:7px;cursor:pointer;font-size:.95rem}
+.iam-list li .state{font-family:var(--mono);font-size:.64rem;letter-spacing:.08em;color:var(--muted);white-space:nowrap}
+.iam-list li.fact{text-decoration:line-through;color:var(--muted);background:var(--card2)}
+.iam-list li.fact .state{color:var(--market);text-decoration:none}
+.iam-list li.belief{border-color:var(--mind);background:var(--mind-dim)}
+.iam-list li.belief .state{color:var(--mind)}
+select{background:var(--card);border:1.5px solid var(--line2);border-radius:9px;padding:9px 11px;color:var(--text);font-family:var(--display);font-size:.85rem;font-weight:600}
+.commit-card{display:none;border:1px solid var(--line2);border-left:3px solid var(--mind);background:var(--card2);border-radius:0 11px 11px 0;padding:15px 17px;margin-top:12px;font-size:.97rem;line-height:1.75}
+.commit-card.show{display:block}
+.affbox{font-family:var(--body);font-style:italic;font-size:1.16rem;line-height:1.7;text-align:center;border:1px solid var(--line2);background:var(--card);border-radius:12px;padding:22px 20px;margin:12px 0;color:var(--text);box-shadow:0 1px 3px rgba(32,36,46,.04)}
+
+/* ch16 accordions */
+details.stepacc{border:1px solid var(--line);border-radius:11px;background:var(--card);margin-bottom:9px;overflow:hidden}
+details.stepacc summary{list-style:none;display:flex;gap:12px;align-items:center;padding:13px 15px;cursor:pointer;font-size:.97rem;font-family:var(--display);font-weight:600}
+details.stepacc summary::-webkit-details-marker{display:none}
+details.stepacc summary .sn{font-family:var(--mono);color:var(--market);font-size:.78rem;min-width:26px;font-weight:600}
+details.stepacc summary .arrow{margin-left:auto;color:var(--muted);transition:transform .2s}
+details.stepacc[open] summary .arrow{transform:rotate(90deg)}
+details.stepacc .body{padding:0 15px 14px 53px;color:#3F4756;font-size:.95rem;font-family:var(--body);line-height:1.75}
+details.stepacc .body label{display:flex;gap:9px;align-items:center;margin-top:10px;font-family:var(--mono);font-size:.74rem;color:var(--text);cursor:pointer}
+details.stepacc input[type=checkbox]{width:17px;height:17px;accent-color:var(--market)}
+.progress-track{height:12px;background:var(--bg2);border:1px solid var(--line2);border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.progress-track .fill{height:100%;width:0;background:linear-gradient(90deg,var(--market),var(--mind));transition:width .3s ease}
+
+/* quiz */
+.q{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:17px;margin-bottom:14px;box-shadow:0 1px 3px rgba(32,36,46,.04)}
+.q h4{font-size:1.02rem;font-weight:700;line-height:1.5;margin-bottom:12px}
+.q h4 .qn{font-family:var(--mono);color:var(--market);font-size:.78rem;margin-right:9px;font-weight:600}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{text-align:left;background:var(--card2);border:1.5px solid var(--line2);border-radius:9px;padding:10px 13px;font-size:.86rem;font-weight:550;color:var(--text);line-height:1.5;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--muted)}
+.opt.correct{border-color:var(--market);background:var(--market-dim);color:var(--market);font-weight:650}
+.opt.wrong{border-color:var(--loss);background:var(--loss-dim);color:var(--loss)}
+.opt:disabled{cursor:default;opacity:.85}
+.q .exp{display:none;margin-top:12px;padding-top:11px;border-top:1px dashed var(--line2);font-family:var(--body);font-size:.93rem;line-height:1.7;color:#3F4756}
+.q .exp.show{display:block}
+#quiz-score{font-family:var(--mono);font-size:.95rem;margin-top:16px;color:var(--text)}
+
+/* cheat sheet */
+.cheatgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:18px 0}
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px 16px;box-shadow:0 1px 3px rgba(32,36,46,.04)}
+.cheat .n{font-family:var(--mono);font-size:.72rem;color:var(--market);font-weight:600;display:block;margin-bottom:6px}
+.cheat p{font-size:.94rem;line-height:1.7;color:var(--text)}
+.cheat p b{font-weight:650}
+
+footer{border-top:1px solid var(--line);margin-top:70px;background:var(--card2)}
+footer .wrap{padding:26px 20px 40px;font-family:var(--mono);font-size:.72rem;color:var(--muted);line-height:2}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){
+  html{font-size:16.5px}
+  h1{font-size:1.85rem}
+  .grid2,.cheatgrid,.opts{grid-template-columns:1fr}
+  .hero{padding-top:40px}
+  .part-header{margin-top:54px}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<nav class="topbar" aria-label="Sections">
+  <div class="topbar-in">
+    <div class="brand"><b>THE DISCIPLINED TRADER</b> · MARK DOUGLAS · 1990</div>
+    <div class="navlinks">
+      <a href="#overview">Map</a>
+      <a href="#part1">I·Intro</a>
+      <a href="#part2">II·Market</a>
+      <a href="#part3">III·Mind</a>
+      <a href="#part4">IV·Method</a>
+      <a href="#quiz">Quiz</a>
+      <a href="#cheatsheet">Cheat sheet</a>
+    </div>
+  </div>
+</nav>
+<!-- ============ HERO ============ -->
+<header class="hero wrap">
+  <div class="eyebrow"><span class="tick">●</span> INTERACTIVE CHAPTER-BY-CHAPTER GUIDE · 17 CHAPTERS · 4 PARTS</div>
+  <h1>The market is a <span class="mkt">mirror</span>.<br>This book trains the <span class="mnd">mind</span> looking into it.</h1>
+  <p class="hero-sub">Mark Douglas's 1990 classic argues that trading failure is almost never a knowledge problem — it's a psychology problem. This page walks you through every chapter in simple English, with interactive visuals for every big idea. Tap, drag and play with everything.</p>
+  <div class="legend">
+    <span><i class="dot g"></i>MARKET — the outer game (Part II &amp; IV)</span>
+    <span><i class="dot a"></i>MIND — the inner game (Part III)</span>
+    <span><i class="dot r"></i>PAIN — where accounts die</span>
+  </div>
+
+  <div class="chart-frame">
+    <div class="frame-head">
+      <span class="frame-title">One trade, seven emotions — tap each point</span>
+      <span class="frame-hint">the chart auto-plays until you tap</span>
+    </div>
+    <svg viewBox="0 0 760 300" role="img" aria-label="A price chart that rises then falls, with emotion markers at each stage">
+      <defs>
+        <linearGradient id="heroFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="rgba(21,122,74,.18)"/>
+          <stop offset="100%" stop-color="rgba(21,122,74,0)"/>
+        </linearGradient>
+      </defs>
+      <!-- gridlines -->
+      <g stroke="rgba(70,76,92,.13)" stroke-width="1">
+        <line x1="0" y1="70" x2="760" y2="70"/><line x1="0" y1="140" x2="760" y2="140"/>
+        <line x1="0" y1="210" x2="760" y2="210"/><line x1="0" y1="280" x2="760" y2="280"/>
+      </g>
+      <path d="M0,220 60,205 120,185 180,150 240,120 300,88 340,62 380,110 410,92 450,140 490,175 530,160 570,212 620,247 665,264 700,272 760,268 L760,300 0,300 Z" fill="url(#heroFill)" stroke="none"/>
+      <polyline id="heroLine" points="0,220 60,205 120,185 180,150 240,120 300,88 340,62 380,110 410,92 450,140 490,175 530,160 570,212 620,247 665,264 700,272 760,268"
+        fill="none" stroke="var(--market)" stroke-width="2.5" stroke-linejoin="round"/>
+      <g id="heroMarkers" fill="none">
+        <g class="emo" data-idx="0" tabindex="0" role="button" aria-label="Confidence"><circle cx="60" cy="205" r="12" fill="rgba(21,122,74,.13)"/><circle cx="60" cy="205" r="6" fill="#157A4A"/></g>
+        <g class="emo" data-idx="1" tabindex="0" role="button" aria-label="Excitement"><circle cx="240" cy="120" r="12" fill="rgba(21,122,74,.13)"/><circle cx="240" cy="120" r="6" fill="#157A4A"/></g>
+        <g class="emo" data-idx="2" tabindex="0" role="button" aria-label="Euphoria"><circle cx="340" cy="62" r="12" fill="rgba(150,102,10,.18)"/><circle cx="340" cy="62" r="6" fill="#96660A"/></g>
+        <g class="emo" data-idx="3" tabindex="0" role="button" aria-label="Denial"><circle cx="410" cy="92" r="12" fill="rgba(150,102,10,.18)"/><circle cx="410" cy="92" r="6" fill="#96660A"/></g>
+        <g class="emo" data-idx="4" tabindex="0" role="button" aria-label="Fear"><circle cx="490" cy="175" r="12" fill="rgba(196,61,47,.15)"/><circle cx="490" cy="175" r="6" fill="#C43D2F"/></g>
+        <g class="emo" data-idx="5" tabindex="0" role="button" aria-label="Desperation"><circle cx="620" cy="247" r="12" fill="rgba(196,61,47,.15)"/><circle cx="620" cy="247" r="6" fill="#C43D2F"/></g>
+        <g class="emo" data-idx="6" tabindex="0" role="button" aria-label="Capitulation"><circle cx="700" cy="272" r="12" fill="rgba(196,61,47,.15)"/><circle cx="700" cy="272" r="6" fill="#C43D2F"/></g>
+      </g>
+      <circle id="heroHalo" cx="60" cy="205" r="17" fill="none" stroke="var(--mind)" stroke-width="2" stroke-dasharray="4 4"/>
+    </svg>
+    <div class="caption-box" id="heroCaption" aria-live="polite">
+      <span class="who" style="color:var(--market)">1 · CONFIDENCE — ENTRY</span>
+      <p>"My analysis says buy. This one looks good." A calm, reasonable start — every disaster begins this way.</p>
+    </div>
+  </div>
+  <p style="margin-top:16px;color:var(--muted);font-size:.95rem">Douglas's core claim, in one image: <b style="color:var(--text)">the chart didn't do this to the trader — the trader's beliefs, hopes and fears did.</b> The market just moved. This page shows you, chapter by chapter, how he proposes to fix that.</p>
+</header>
+
+<!-- ============ OVERVIEW MAP ============ -->
+<section class="wrap" id="overview">
+  <div class="part-header" style="border-top:none;margin-top:10px;padding-top:40px">
+    <div class="part-tag p1">The book at a glance</div>
+    <h2>Four parts, one journey: outside → inside → back outside</h2>
+    <p class="part-sub">The structure of the book is itself the lesson. Douglas first shows you why the market breaks normal thinking, then spends the middle of the book rebuilding your thinking, then returns to the market with the new toolkit.</p>
+  </div>
+  <div class="chart-frame" style="margin-top:22px">
+    <svg viewBox="0 0 760 210" role="img" aria-label="Diagram of the book's four parts flowing into one another">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="rgba(75,82,96,.95)"/>
+        </marker>
+      </defs>
+      <g font-family="IBM Plex Mono,monospace">
+        <rect x="8" y="55" width="160" height="100" rx="12" fill="rgba(43,108,176,.08)" stroke="#2B6CB0"/>
+        <text x="88" y="82" text-anchor="middle" fill="#2B6CB0" font-size="11" letter-spacing="2">PART I · CH 1–2</text>
+        <text x="88" y="108" text-anchor="middle" fill="#20242E" font-size="13" font-weight="600">Why your normal</text>
+        <text x="88" y="126" text-anchor="middle" fill="#20242E" font-size="13" font-weight="600">thinking fails here</text>
+
+        <rect x="200" y="55" width="160" height="100" rx="12" fill="rgba(21,122,74,.08)" stroke="#157A4A"/>
+        <text x="280" y="82" text-anchor="middle" fill="#157A4A" font-size="11" letter-spacing="2">PART II · CH 3–8</text>
+        <text x="280" y="108" text-anchor="middle" fill="#20242E" font-size="13" font-weight="600">What the market</text>
+        <text x="280" y="126" text-anchor="middle" fill="#20242E" font-size="13" font-weight="600">really is</text>
+
+        <rect x="392" y="55" width="160" height="100" rx="12" fill="rgba(150,102,10,.08)" stroke="#96660A"/>
+        <text x="472" y="82" text-anchor="middle" fill="#96660A" font-size="11" letter-spacing="2">PART III · CH 9–14</text>
+        <text x="472" y="108" text-anchor="middle" fill="#20242E" font-size="13" font-weight="600">How your mind</text>
+        <text x="472" y="126" text-anchor="middle" fill="#20242E" font-size="13" font-weight="600">really works</text>
+
+        <rect x="584" y="55" width="168" height="100" rx="12" fill="rgba(21,122,74,.06)" stroke="url(#p4grad)"/>
+        <linearGradient id="p4grad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#157A4A"/><stop offset="1" stop-color="#96660A"/>
+        </linearGradient>
+        <text x="668" y="82" text-anchor="middle" fill="#96660A" font-size="11" letter-spacing="2">PART IV · CH 15–17</text>
+        <text x="668" y="108" text-anchor="middle" fill="#20242E" font-size="13" font-weight="600">Mind + market:</text>
+        <text x="668" y="126" text-anchor="middle" fill="#20242E" font-size="13" font-weight="600">the method</text>
+
+        <line x1="168" y1="105" x2="198" y2="105" stroke="rgba(75,82,96,.95)" stroke-width="1.6" marker-end="url(#arr)"/>
+        <line x1="360" y1="105" x2="390" y2="105" stroke="rgba(75,82,96,.95)" stroke-width="1.6" marker-end="url(#arr)"/>
+        <line x1="552" y1="105" x2="582" y2="105" stroke="rgba(75,82,96,.95)" stroke-width="1.6" marker-end="url(#arr)"/>
+        <text x="380" y="28" text-anchor="middle" fill="#6B7280" font-size="11">OUTER GAME → INNER GAME → BOTH TOGETHER</text>
+        <text x="380" y="190" text-anchor="middle" fill="#6B7280" font-size="11">17 chapters · scroll down, everything is covered</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ============ PART I ============ -->
+<section class="wrap" id="part1">
+  <div class="part-header">
+    <div class="part-tag p1">Part I · Introduction · Chapters 1–2</div>
+    <h2>The problem: everything you learned about success is wrong here</h2>
+    <p class="part-sub">Douglas opens with a confession and a warning: he lost nearly everything before understanding trading, and the reason was not a bad system — it was importing normal-life thinking into a place where it doesn't apply.</p>
+  </div>
+
+  <!-- CH 1 -->
+  <article class="chapter" id="ch1">
+    <div class="kicker"><span class="chnum">CH 01</span><span class="chpart p1">PART I · INTRODUCTION</span></div>
+    <h3>Why I Wrote This Book</h3>
+    <p class="idea">Winning traders don't have better tools — they have better minds. And a mind can be trained, step by step.</p>
+    <p>Douglas noticed something strange in the trading world: charting software, advisory services and trading systems kept multiplying, yet the same small group kept winning while the majority stayed net losers. The difference was not information or intelligence. It was <b>self-discipline, emotional control, and the ability to adapt</b> — skills nobody teaches, which most traders learn (if ever) through brutally expensive trial and error.</p>
+    <p>He learned it the hard way: a series of setbacks took him all the way to bankruptcy. Losing everything taught him he was <b>not his money</b> — and once the fear of loss loosened its grip, he could finally see the market clearly. His big realisation: <b>the market acts like a mirror</b>. It reflects your own fear, hope and greed back at you in real time. This book is his attempt at a systematic training programme, so you don't have to pay the market full price for every lesson.</p>
+    <div class="widget">
+      <div class="widget-title">Try it · What actually separates the winners?</div>
+      <div class="seg gr" role="group" aria-label="Toggle between two views">
+        <button class="on" id="ch1-a">What most traders believe</button>
+        <button id="ch1-b">What Douglas found</button>
+      </div>
+      <ul id="ch1-list" style="margin:14px 0 4px 20px;color:#3F4756;line-height:1.9">
+        <li>A better indicator or a "secret" system</li>
+        <li>Faster news and more information</li>
+        <li>More screen time, more effort</li>
+        <li>Bigger starting capital</li>
+      </ul>
+      <p id="ch1-note" style="font-family:var(--mono);font-size:.78rem;color:var(--muted);margin:8px 0 0">All of these are available to everyone — and most people who have them still lose.</p>
+    </div>
+    <p class="takeaway">Takeaway: You can't buy the edge. You have to build it — inside your own head.</p>
+  </article>
+
+  <!-- CH 2 -->
+  <article class="chapter" id="ch2">
+    <div class="kicker"><span class="chnum">CH 02</span><span class="chpart p1">PART I · INTRODUCTION</span></div>
+    <h3>Why a New Thinking Methodology?</h3>
+    <p class="idea">The rules that make you successful in normal life quietly destroy you in the market.</p>
+    <p>From childhood we absorb rules that genuinely work in society: work harder and you earn more; avoid mistakes; live inside a structure someone else provides. <b>The market rewards none of that.</b> Effort and reward are disconnected — you can grind all week and lose, or make a month's income in one minute (which can trigger secret guilt if you deeply believe money must be "earned" with sweat). There is no boss, no timetable, no one to blame.</p>
+    <p>Douglas uses the example of <b>fire-walkers</b> — people who train themselves to walk barefoot over hot coals. Their feet are the same as ours; what's different is a deliberately rebuilt <b>belief system</b>. Trading is the mental version of walking on coals: to act calmly where everyone else panics, you must consciously reconstruct your beliefs. That's what he means by a "thinking methodology" — not another trading system, but a way of thinking that lets you actually <em>use</em> any decent system.</p>
+    <div class="widget">
+      <div class="widget-title">Try it · Tap each card to swap the everyday rule for the market rule</div>
+      <div class="flipgrid">
+        <button class="flip" data-front="Hard work = more money." data-back="Effort and reward are disconnected. One good decision can beat a month of struggle — and one bad one can erase it.">
+          <span class="tag">Everyday rule</span><span class="txt">Hard work = more money.</span><span class="hintline">tap ↻</span>
+        </button>
+        <button class="flip" data-front="Mistakes are shameful. Hide them." data-back="Losses are a normal cost of doing business. Hiding from them is exactly what makes them deadly.">
+          <span class="tag">Everyday rule</span><span class="txt">Mistakes are shameful. Hide them.</span><span class="hintline">tap ↻</span>
+        </button>
+        <button class="flip" data-front="Someone gives you structure — school, boss, salary date." data-back="The market gives you nothing. You must write your own rules — and then obey them without supervision.">
+          <span class="tag">Everyday rule</span><span class="txt">Someone gives you structure — school, boss, salary date.</span><span class="hintline">tap ↻</span>
+        </button>
+        <button class="flip" data-front="Being right is what matters most." data-back="Making money is what matters. Being right and making money are often two different directions.">
+          <span class="tag">Everyday rule</span><span class="txt">Being right is what matters most.</span><span class="hintline">tap ↻</span>
+        </button>
+      </div>
+    </div>
+    <p class="takeaway">Takeaway: Don't bring society's rulebook to the market. It's the wrong game.</p>
+  </article>
+</section>
+<!-- ============ PART II ============ -->
+<section class="wrap" id="part2">
+  <div class="part-header">
+    <div class="part-tag p2">Part II · The Trading Environment · Chapters 3–8</div>
+    <h2>Six psychological truths about the market</h2>
+    <p class="part-sub">Before fixing the mind, Douglas describes the environment it must survive in. Each chapter here is one property of the market that quietly breaks untrained psychology.</p>
+  </div>
+
+  <!-- CH 3 -->
+  <article class="chapter" id="ch3">
+    <div class="kicker"><span class="chnum">CH 03</span><span class="chpart p2">PART II · THE ENVIRONMENT</span></div>
+    <h3>The Market Is Always Right</h3>
+    <p class="idea p2">Price is not truth. Price is a vote — the current opinion of every trader with real money on the line.</p>
+    <p>A market exists the moment one person wants to buy and another wants to sell. The price on your screen is simply <b>the last point where two opposite opinions agreed</b>. So arguing with price is pointless: unless your money is big enough to move it, your personal idea of "fair value" is invisible to the market. If price is falling, it means that right now, the traders pushing it down have more force. That's the whole story.</p>
+    <p>This destroys the idea of being "right" or "wrong". Your qualifications, your logic, your beautiful analysis — the market never checks any of it. Douglas's advice: <b>stop trying to be right, start trying to make money.</b> The two goals often pull in opposite directions — for example, holding a losing trade just to prove your analysis was correct.</p>
+    <div class="widget">
+      <div class="widget-title">Try it · You think fair value is 500. Now move the crowd.</div>
+      <input type="range" id="ch3-slider" min="0" max="100" value="50" aria-label="Crowd buying pressure">
+      <div class="slider-labels"><span>← crowd selling hard</span><span>balanced</span><span>crowd buying hard →</span></div>
+      <div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;margin-top:14px">
+        <div>
+          <div style="font-family:var(--mono);font-size:.7rem;color:var(--muted);letter-spacing:.1em">MARKET PRICE</div>
+          <div class="readout flat" id="ch3-price">500</div>
+        </div>
+        <div>
+          <div style="font-family:var(--mono);font-size:.7rem;color:var(--muted);letter-spacing:.1em">YOUR "FAIR VALUE"</div>
+          <div class="readout" style="color:var(--focus)">500</div>
+        </div>
+      </div>
+      <div class="caption-box" id="ch3-caption" style="min-height:66px"><p>Perfectly balanced. Price sits exactly where you think it should. Enjoy it — it never lasts.</p></div>
+    </div>
+    <p class="takeaway">Takeaway: The market doesn't owe your analysis anything. Trade what it is doing, not what it should be doing.</p>
+  </article>
+
+  <!-- CH 4 -->
+  <article class="chapter" id="ch4">
+    <div class="kicker"><span class="chnum">CH 04</span><span class="chpart p2">PART II · THE ENVIRONMENT</span></div>
+    <h3>There Is Unlimited Potential for Profit and Loss</h3>
+    <p class="idea p2">In a casino you know exactly what you can win or lose, and every bet ends by itself. In the market, both sides are open-ended — and your mind can't handle that by default.</p>
+    <p>The open-endedness plays two tricks on you. <b>Trick one:</b> every trade feels like it could be "the one" — the dream trade that changes your life. Once you're dreaming, you stop reading the market and start <em>filtering</em> it: you only notice information that agrees with your position. <b>Trick two:</b> on the losing side there is no natural stopping point. "It will come back" can carry you down forever.</p>
+    <div class="compare">
+      <div class="row head"><span class="lbl"></span><span class="cas">Casino bet</span><span class="mkt">Market trade</span></div>
+      <div class="row"><span class="lbl">Max loss</span><span class="cas">Your stake. Fixed.</span><span class="mkt">Undefined — unless YOU define it</span></div>
+      <div class="row"><span class="lbl">Max win</span><span class="cas">Known payout</span><span class="mkt">Open — fuel for fantasy</span></div>
+      <div class="row"><span class="lbl">Ending</span><span class="cas">The wheel stops by itself</span><span class="mkt">Only ends when you act</span></div>
+      <div class="row"><span class="lbl">Odds</span><span class="cas">Printed on the table</span><span class="mkt">Unknown, always shifting</span></div>
+    </div>
+    <div class="widget">
+      <div class="widget-title">Try it · The losing-trade simulator: hope vs. discipline</div>
+      <p style="font-size:.92rem;color:#3F4756">You're in a trade and it just went against you. Every tap of "Hold &amp; hope" is one more day of "it will come back."</p>
+      <svg viewBox="0 0 320 130" style="max-width:480px">
+        <g stroke="rgba(70,76,92,.13)"><line x1="0" y1="35" x2="320" y2="35"/><line x1="0" y1="70" x2="320" y2="70"/><line x1="0" y1="105" x2="320" y2="105"/></g>
+        <line x1="0" y1="20" x2="320" y2="20" stroke="rgba(43,108,176,.45)" stroke-dasharray="4 4"/>
+        <text x="4" y="14" fill="#2B6CB0" font-size="9" font-family="IBM Plex Mono,monospace">your entry</text>
+        <polyline id="ch4-line" points="10,20" fill="none" stroke="var(--loss)" stroke-width="2.2" stroke-linejoin="round"/>
+      </svg>
+      <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:8px">
+        <div><div style="font-family:var(--mono);font-size:.7rem;color:var(--muted)">OPEN LOSS</div>
+        <div class="readout dn" id="ch4-loss">0 pts</div></div>
+        <div class="btnrow" style="margin:0">
+          <button class="btn red" id="ch4-hold">Hold &amp; hope 🙏</button>
+          <button class="btn green" id="ch4-cut">Cut the loss ✂️</button>
+          <button class="btn" id="ch4-reset">Restart</button>
+        </div>
+      </div>
+      <div class="caption-box" id="ch4-caption" style="min-height:70px"><p>The trade just opened. Small losses are cheap here — the question is whether you'll pay while it's cheap.</p></div>
+    </div>
+    <p class="takeaway">Takeaway: If you don't define your loss before entering, the market will define it for you — much bigger.</p>
+  </article>
+
+  <!-- CH 5 -->
+  <article class="chapter" id="ch5">
+    <div class="kicker"><span class="chnum">CH 05</span><span class="chpart p2">PART II · THE ENVIRONMENT</span></div>
+    <h3>Prices Are in Perpetual Motion, with No Defined Beginning or Ending</h3>
+    <p class="idea p2">The market never closes an argument. No bell rings to tell you you've won or lost — you must ring it yourself.</p>
+    <p>Games end; trades don't. Because prices keep moving, a winning trade can always win "a bit more" (<b>greed</b>) and a losing trade is always "not really a loss yet" (<b>denial</b>). Both feelings come from the same missing thing: an ending. Douglas says you must supply the ending yourself, in advance: how much profit is enough? How much loss is too much? Without your own answers you drift — and drifting in a moving market always costs money.</p>
+    <p>He adds a hard practical rule: <b>trade only with money you can genuinely afford to lose.</b> When next month's rent is riding on a position, every tick becomes an emotional event and objective thinking becomes impossible.</p>
+    <div class="widget">
+      <div class="widget-title">Try it · The "when is enough?" game — you're in profit. Somewhere ahead is a hidden turning point.</div>
+      <svg viewBox="0 0 320 130" style="max-width:480px">
+        <g stroke="rgba(70,76,92,.13)"><line x1="0" y1="35" x2="320" y2="35"/><line x1="0" y1="70" x2="320" y2="70"/><line x1="0" y1="105" x2="320" y2="105"/></g>
+        <line x1="0" y1="110" x2="320" y2="110" stroke="rgba(43,108,176,.45)" stroke-dasharray="4 4"/>
+        <text x="4" y="124" fill="#2B6CB0" font-size="9" font-family="IBM Plex Mono,monospace">your entry</text>
+        <polyline id="ch5-line" points="10,110" fill="none" stroke="var(--market)" stroke-width="2.2" stroke-linejoin="round"/>
+      </svg>
+      <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap;margin-top:8px">
+        <div><div style="font-family:var(--mono);font-size:.7rem;color:var(--muted)">OPEN PROFIT</div>
+        <div class="readout up" id="ch5-pnl">+0 pts</div></div>
+        <div class="btnrow" style="margin:0">
+          <button class="btn amber" id="ch5-wait">Wait for more…</button>
+          <button class="btn solid-green" id="ch5-book">Book profit ✅</button>
+          <button class="btn" id="ch5-reset">Play again</button>
+        </div>
+      </div>
+      <div class="caption-box" id="ch5-caption" style="min-height:70px"><p>You're up a little. Greed says "wait". Discipline asks: what was your target before you entered?</p></div>
+    </div>
+    <p class="takeaway">Takeaway: Decide your exits before you enter. The market will never decide them for you.</p>
+  </article>
+
+  <!-- CH 6 -->
+  <article class="chapter" id="ch6">
+    <div class="kicker"><span class="chnum">CH 06</span><span class="chpart p2">PART II · THE ENVIRONMENT</span></div>
+    <h3>The Market Is an Unstructured Environment</h3>
+    <p class="idea p2">The market is a river with no banks. If you don't build your own structure, you'll float wherever the crowd pushes you.</p>
+    <p>Almost every environment we grow up in has structure that <em>someone else</em> built: school timetables, job descriptions, traffic rules. The market has none. It never tells you when to trade, how much to risk, when you're wrong, or when to stop. Total freedom sounds wonderful — but psychologically it's terrifying, so most traders quietly avoid making rules. Why? Because <b>rules create responsibility</b>. If you follow the herd and lose, you can blame the news, the "operators", the market. If you break your own written rule, there's exactly one person to blame.</p>
+    <p>That's the paradox Douglas exposes: the market punishes precisely the escape-from-responsibility that feels most comfortable. Herd behaviour ("follow the follower") makes crowds lurch together, while the individuals inside them have no idea why they're acting. Success begins with <b>self-made structure</b> — written rules for entry, exit and risk — plus full ownership of every result.</p>
+    <div class="widget">
+      <div class="widget-title">Try it · Same chart, two traders — toggle the rules on and off</div>
+      <div class="seg gr" role="group" aria-label="Toggle trading rules">
+        <button class="on" id="ch6-none">No rules (most traders)</button>
+        <button id="ch6-rules">My written rules</button>
+      </div>
+      <svg viewBox="0 0 760 250" style="margin-top:14px">
+        <g stroke="rgba(70,76,92,.10)"><line x1="0" y1="62" x2="760" y2="62"/><line x1="0" y1="124" x2="760" y2="124"/><line x1="0" y1="186" x2="760" y2="186"/></g>
+        <polyline points="0,150 50,130 90,160 130,120 180,145 220,95 270,125 310,85 360,115 410,70 460,105 510,80 560,120 610,95 660,130 710,105 760,120"
+          fill="none" stroke="rgba(75,82,96,.95)" stroke-width="2"/>
+        <g id="ch6-questions" font-family="IBM Plex Mono,monospace" font-size="12" fill="#C43D2F">
+          <text x="60" y="100">Enter now??</text>
+          <text x="250" y="60">Is this the top?</text>
+          <text x="420" y="180">How much to risk??</text>
+          <text x="560" y="55">Average down?!</text>
+          <text x="170" y="215">Why did I buy this…</text>
+          <text x="590" y="220">Exit… when?</text>
+        </g>
+        <g id="ch6-structure" style="display:none" font-family="IBM Plex Mono,monospace" font-size="11">
+          <rect x="180" y="118" width="130" height="34" rx="5" fill="rgba(21,122,74,.12)" stroke="#157A4A"/>
+          <text x="245" y="139" text-anchor="middle" fill="#157A4A">ENTRY ZONE</text>
+          <line x1="0" y1="200" x2="760" y2="200" stroke="#C43D2F" stroke-width="1.6" stroke-dasharray="6 5"/>
+          <text x="10" y="216" fill="#C43D2F">STOP-LOSS — the exact price where I'm wrong</text>
+          <line x1="0" y1="52" x2="760" y2="52" stroke="#157A4A" stroke-width="1.6" stroke-dasharray="6 5"/>
+          <text x="10" y="44" fill="#157A4A">TARGET — decided before entry</text>
+          <text x="530" y="139" fill="#6B7280">Risk known in advance: 1R, no surprises</text>
+        </g>
+      </svg>
+      <div class="caption-box" id="ch6-caption" style="min-height:66px"><p>No rules: the market becomes an endless stream of unanswerable questions, so you end up copying whoever seems confident — the herd.</p></div>
+    </div>
+    <p class="takeaway">Takeaway: Freedom in the market is only useful after you voluntarily give some of it up — to your own rules.</p>
+  </article>
+
+  <!-- CH 7 -->
+  <article class="chapter" id="ch7">
+    <div class="kicker"><span class="chnum">CH 07</span><span class="chpart p2">PART II · THE ENVIRONMENT</span></div>
+    <h3>In the Market Environment, Reasons Are Irrelevant</h3>
+    <p class="idea p2">Prices don't move because of reasons. They move because traders press buy or sell. The "why" is usually invented afterwards.</p>
+    <p>We love explanations — every evening, the news confidently explains why the market moved. Douglas calls this backwards: most traders act first (on impulse, fear or hope) and rationalise later. What actually moves price is embarrassingly simple: <b>at this moment, is there more force behind buyers or behind sellers?</b> That is the only "reason" that ever matters.</p>
+    <p>Different groups — floor traders scalping seconds, funds hedging months, retail traders chasing dreams — all act on different clocks and different needs. Their combined orders are the market. So instead of collecting reasons, study behaviour: what are traders as a group actually <em>doing</em> — and who is trapped, hoping, or about to be forced to act?</p>
+    <div class="widget">
+      <div class="widget-title">Try it · Tap each headline to see what the market actually did</div>
+      <div class="flipgrid">
+        <button class="flip" data-front="📰 'Company posts record profits!' — what happens at the open?" data-back="It gapped DOWN 4%. Everyone who believed in the results had already bought weeks ago. When the news finally arrived, the only people left with something to do were sellers taking profit.">
+          <span class="tag">Headline 1</span><span class="txt">📰 "Company posts record profits!" — what happens at the open?</span><span class="hintline">tap to reveal</span>
+        </button>
+        <button class="flip" data-front="📰 'Terrible unemployment numbers released' — what happens?" data-back="The market RALLIED. Traders decided bad data means the central bank will cut rates. The reaction to news matters infinitely more than the news itself.">
+          <span class="tag">Headline 2</span><span class="txt">📰 "Terrible unemployment numbers released" — what happens?</span><span class="hintline">tap to reveal</span>
+        </button>
+        <button class="flip" data-front="📰 No news at all today. Completely quiet. — what happens?" data-back="Price fell 3%. A few large players simply had to exit (margin pressure, redemptions). No story — just selling pressure. The evening news invented a reason anyway.">
+          <span class="tag">Headline 3</span><span class="txt">📰 No news at all today. Completely quiet. — what happens?</span><span class="hintline">tap to reveal</span>
+        </button>
+      </div>
+    </div>
+    <p class="takeaway">Takeaway: When news and price disagree, believe the price. It's the only thing backed by real money.</p>
+  </article>
+
+  <!-- CH 8 -->
+  <article class="chapter" id="ch8">
+    <div class="kicker"><span class="chnum">CH 08</span><span class="chpart p2">PART II · THE ENVIRONMENT</span></div>
+    <h3>The Three Stages to Becoming a Successful Trader</h3>
+    <p class="idea p2">You never experience "the market". You experience your beliefs about the market. Master three skills, and any decent system can finally work.</p>
+    <p>This chapter is the bridge into the psychology section. Since every trader's mind filters differently, every trader literally sees a different market. Success therefore means training your own filter — in three stages. There's a fourth ingredient underneath all of them: <b>self-acceptance</b>. You can't upgrade a skill while pretending you already have it. Measure your real level honestly, forgive past mistakes, and build from there.</p>
+    <div class="widget">
+      <div class="widget-title">Try it · Tap each stage</div>
+      <div class="stepper" id="ch8-steps">
+        <button class="step on" data-i="0"><span class="n">STAGE 1</span><span class="t">Perceive opportunity</span></button>
+        <button class="step" data-i="1"><span class="n">STAGE 2</span><span class="t">Execute without hesitation</span></button>
+        <button class="step" data-i="2"><span class="n">STAGE 3</span><span class="t">Let yourself keep the money</span></button>
+      </div>
+      <div class="caption-box" id="ch8-caption" style="min-height:96px">
+        <span class="who" style="color:var(--market)">STAGE 1 · PERCEPTION</span>
+        <p>Learn to read the market objectively — seeing what is actually there, not what your last painful trade taught you to fear. A frightened mind narrows; it physically cannot see all the options.</p>
+      </div>
+    </div>
+    <p class="takeaway">Takeaway: Perceive → Execute → Accumulate. A weakness at any one stage cancels the other two.</p>
+  </article>
+</section>
+<!-- ============ PART III ============ -->
+<section class="wrap p3wrap" id="part3">
+  <div class="part-header">
+    <div class="part-tag p3">Part III · Understanding Yourself · Chapters 9–14</div>
+    <h2>Inside your head: a user's manual for the trading mind</h2>
+    <p class="part-sub">For six chapters Douglas leaves the market completely and hands you an operating manual for your own mind — how memories get "charged", how beliefs filter what you can see, and how to actually change them. This is the heart of the book.</p>
+  </div>
+
+  <!-- CH 9 -->
+  <article class="chapter" id="ch9">
+    <div class="kicker"><span class="chnum">CH 09</span><span class="chpart p3">PART III · THE MIND</span></div>
+    <h3>Understanding the Nature of the Mental Environment</h3>
+    <p class="idea p3">Your mind is an environment too — with its own parts, forces and weather. To change how you trade, first map the territory.</p>
+    <p>We can describe the outer world easily, but most of us have no vocabulary for the inner one. Douglas builds one. The mental environment is where information from your senses gets processed, labelled and stored — and it has distinct components you can explore below.</p>
+    <p>Two properties matter enormously for traders. First, the mind is made of <b>energy, not matter</b> — thoughts and memories take up no space and move instantly. Second, it's <b>timeless</b>: a loss from three years ago can fire in your body <em>today</em> as if it's happening right now. That's why a chart pattern that once hurt you can trigger fear before you even consciously recognise it.</p>
+    <div class="widget">
+      <div class="widget-title">Explore · The parts of your mental environment — tap any chip</div>
+      <div class="chips" id="ch9-chips">
+        <button class="chip plus" data-k="pos">+ Positive emotions</button>
+        <button class="chip minus" data-k="neg">− Negative emotions</button>
+        <button class="chip" data-k="beliefs">Beliefs</button>
+        <button class="chip" data-k="memories">Memories</button>
+        <button class="chip" data-k="assoc">Associations</button>
+        <button class="chip" data-k="expect">Expectations</button>
+        <button class="chip" data-k="illus">Illusions</button>
+        <button class="chip" data-k="intuit">Intuition</button>
+        <button class="chip" data-k="needs">Needs &amp; dreams</button>
+        <button class="chip" data-k="creat">Creativity</button>
+      </div>
+      <div class="caption-box" id="ch9-caption" style="min-height:104px">
+        <span class="who" style="color:var(--mind)">TAP A CHIP</span>
+        <p>Each part works semi-independently — which is why you can "know" the right trade and still be unable to click the button. Different parts of you are voting differently.</p>
+      </div>
+    </div>
+    <p class="takeaway">Takeaway: You trade with all of these parts at once. Knowing them by name is step one to managing them.</p>
+  </article>
+
+  <!-- CH 10 -->
+  <article class="chapter" id="ch10">
+    <div class="kicker"><span class="chnum">CH 10</span><span class="chpart p3">PART III · THE MIND</span></div>
+    <h3>How Memories, Associations, and Beliefs Manage Environmental Information</h3>
+    <p class="idea p3">You don't see the market. You see your past, projected onto the market.</p>
+    <p>Every experience is stored with an <b>emotional charge</b> — positive or negative. Charged memories form <b>associations</b> ("falling price → that horrible Tuesday"), and repeated associations harden into <b>beliefs</b>. Then the loop closes: beliefs decide what you're even <em>able to notice</em>. A fearful trader literally perceives fewer options — the mind drops into threat-detection mode.</p>
+    <p>This is how fear manufactures the very outcome it dreads: you freeze, exit late, or refuse a perfect signal — then store another painful memory, which strengthens the belief, which narrows perception further. Round and round.</p>
+    <div class="widget">
+      <div class="widget-title">The loop · How one painful trade becomes a permanent filter</div>
+      <svg class="loop-svg" viewBox="0 0 760 250">
+        <defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#96660A"/></marker></defs>
+        <g font-size="12">
+          <rect x="20" y="95" width="120" height="56" rx="10" fill="rgba(43,108,176,.09)" stroke="#2B6CB0"/>
+          <text x="80" y="119" text-anchor="middle" fill="#20242E">EXPERIENCE</text><text x="80" y="136" text-anchor="middle" fill="#6B7280" font-size="10">(a losing trade)</text>
+          <rect x="180" y="30" width="130" height="56" rx="10" fill="rgba(196,61,47,.08)" stroke="#C43D2F"/>
+          <text x="245" y="54" text-anchor="middle" fill="#20242E">CHARGED MEMORY</text><text x="245" y="71" text-anchor="middle" fill="#6B7280" font-size="10">(pain attached)</text>
+          <rect x="350" y="30" width="120" height="56" rx="10" fill="rgba(150,102,10,.09)" stroke="#96660A"/>
+          <text x="410" y="54" text-anchor="middle" fill="#20242E">ASSOCIATION</text><text x="410" y="71" text-anchor="middle" fill="#6B7280" font-size="10">("this looks like that")</text>
+          <rect x="510" y="30" width="110" height="56" rx="10" fill="rgba(150,102,10,.13)" stroke="#96660A"/>
+          <text x="565" y="54" text-anchor="middle" fill="#20242E">BELIEF</text><text x="565" y="71" text-anchor="middle" fill="#6B7280" font-size="10">("markets hurt me")</text>
+          <rect x="510" y="160" width="130" height="56" rx="10" fill="rgba(150,102,10,.09)" stroke="#96660A"/>
+          <text x="575" y="184" text-anchor="middle" fill="#20242E">PERCEPTION</text><text x="575" y="201" text-anchor="middle" fill="#6B7280" font-size="10">(you see only danger)</text>
+          <path d="M120,95 C140,70 155,62 178,58" fill="none" stroke="#96660A" stroke-width="1.6" marker-end="url(#arr2)"/>
+          <line x1="310" y1="58" x2="348" y2="58" stroke="#96660A" stroke-width="1.6" marker-end="url(#arr2)"/>
+          <line x1="470" y1="58" x2="508" y2="58" stroke="#96660A" stroke-width="1.6" marker-end="url(#arr2)"/>
+          <line x1="565" y1="86" x2="571" y2="158" stroke="#96660A" stroke-width="1.6" marker-end="url(#arr2)"/>
+          <path d="M508,192 C330,215 190,190 108,155" fill="none" stroke="#96660A" stroke-width="1.6" marker-end="url(#arr2)"/>
+          <text x="300" y="232" text-anchor="middle" fill="#6B7280" font-size="10">…which shapes the next experience, which recharges the memory…</text>
+        </g>
+      </svg>
+      <div class="widget-title" style="margin-top:16px">Try it · One situation, two pasts: "price pulls back to a support level"</div>
+      <div class="btnrow">
+        <button class="btn red" id="ch10-a">See it through a burned trader's eyes</button>
+        <button class="btn green" id="ch10-b">See it through a neutral trader's eyes</button>
+      </div>
+      <div class="caption-box" id="ch10-caption" style="min-height:88px">
+        <p>Pick a lens. The chart is identical in both cases — only the memories watching it change.</p>
+      </div>
+    </div>
+    <p class="takeaway">Takeaway: If the market keeps "doing the same thing to you", the pattern usually lives in your memories, not in the market.</p>
+  </article>
+
+  <!-- CH 11 -->
+  <article class="chapter" id="ch11">
+    <div class="kicker"><span class="chnum">CH 11</span><span class="chpart p3">PART III · THE MIND</span></div>
+    <h3>Why We Need to Learn How to Adapt</h3>
+    <p class="idea p3">What you know is a small circle inside everything that can be known. Everything outside your circle looks random, unfair, or shocking.</p>
+    <p>Douglas draws knowledge as circles: a huge circle of everything that could be known about market behaviour, and inside it, a small one — what you currently know. As your circle grows, more of the market's behaviour becomes understandable, expected, even boring. (Boring is good in trading.)</p>
+    <p>Two things block the circle from growing: the <b>need to be right</b> (defending old knowledge instead of updating it) and <b>pain-avoidance</b> (refusing to examine what went wrong). Meanwhile the market itself keeps changing, so knowledge has an expiry date. Adapting isn't a one-time event — it's the actual job. Frustration, he says, is not an insult; it's a signal that the environment is asking you to learn something new.</p>
+    <div class="widget">
+      <div class="widget-title">Try it · Grow your circle of knowledge</div>
+      <svg viewBox="0 0 760 300" style="max-width:640px;margin:0 auto">
+        <circle cx="380" cy="150" r="138" fill="rgba(70,76,92,.06)" stroke="rgba(107,114,128,.55)" stroke-dasharray="5 5"/>
+        <text x="380" y="24" text-anchor="middle" fill="#6B7280" font-size="11" font-family="IBM Plex Mono,monospace">EVERYTHING THAT CAN BE KNOWN ABOUT MARKET BEHAVIOUR</text>
+        <g fill="rgba(107,114,128,.55)">
+          <circle cx="300" cy="80" r="2.5"/><circle cx="460" cy="100" r="2.5"/><circle cx="490" cy="200" r="2.5"/>
+          <circle cx="290" cy="215" r="2.5"/><circle cx="380" cy="60" r="2.5"/><circle cx="330" cy="150" r="2.5"/>
+          <circle cx="440" cy="160" r="2.5"/><circle cx="410" cy="230" r="2.5"/><circle cx="270" cy="150" r="2.5"/><circle cx="450" cy="60" r="2.5"/>
+        </g>
+        <circle id="ch11-circle" cx="380" cy="150" r="28" fill="rgba(150,102,10,.15)" stroke="#96660A" stroke-width="2"/>
+        <text id="ch11-label" x="380" y="155" text-anchor="middle" fill="#96660A" font-size="11" font-family="IBM Plex Mono,monospace">YOU</text>
+      </svg>
+      <input type="range" id="ch11-slider" min="0" max="100" value="15" aria-label="How much you know">
+      <div class="slider-labels"><span>beginner</span><span>learning</span><span>seasoned</span></div>
+      <div class="caption-box" id="ch11-caption" style="min-height:66px"><p>Small circle: most market moves feel random, personal, or rigged against you. Surprises everywhere — and surprises are expensive.</p></div>
+    </div>
+    <p class="takeaway">Takeaway: Treat frustration as a course fee notice — the market is telling you where your circle needs to grow next.</p>
+  </article>
+
+  <!-- CH 12 -->
+  <article class="chapter" id="ch12">
+    <div class="kicker"><span class="chnum">CH 12</span><span class="chpart p3">PART III · THE MIND</span></div>
+    <h3>The Dynamics of Goal Achievement</h3>
+    <p class="idea p3">A goal is a tug of war between your stated intention and your hidden conflicting beliefs. The stronger side wins — every single time.</p>
+    <p>You set a goal: "I will always honour my stop-loss." If nothing inside you disagrees, action follows smoothly. But usually something <em>does</em> disagree: a belief that taking a loss means being a loser, a memory of being mocked for mistakes, quiet guilt about money. These parts don't argue with you openly — they show up as hesitation, "forgetting" your rules, sudden tiredness, revenge trades, or perfectly timed self-sabotage.</p>
+    <p>Douglas's advice: don't fight the symptoms — find and defuse the conflicting belief underneath. And accept the uncomfortable gift hidden in all this: <b>your current results are a perfect printout of your current inner state.</b> Which is great news, because inner states can be changed.</p>
+    <div class="widget">
+      <div class="widget-title">Try it · How aligned are your beliefs with your goal?</div>
+      <svg viewBox="0 0 760 130" style="max-width:640px">
+        <line x1="40" y1="65" x2="720" y2="65" stroke="rgba(107,114,128,.45)" stroke-width="1.5"/>
+        <text x="720" y="40" text-anchor="end" fill="#157A4A" font-size="12" font-family="IBM Plex Mono,monospace">🎯 GOAL: follow my rules</text>
+        <g id="ch12-fwd"><line x1="300" y1="65" x2="420" y2="65" stroke="#157A4A" stroke-width="7" stroke-linecap="round"/>
+          <path d="M420,55 L444,65 L420,75 z" fill="#157A4A"/></g>
+        <g id="ch12-back"><line x1="300" y1="95" x2="200" y2="95" stroke="#C43D2F" stroke-width="7" stroke-linecap="round"/>
+          <path d="M200,85 L176,95 L200,105 z" fill="#C43D2F"/></g>
+        <text x="310" y="42" fill="#157A4A" font-size="11" font-family="IBM Plex Mono,monospace">your intention</text>
+        <text x="180" y="122" fill="#C43D2F" font-size="11" font-family="IBM Plex Mono,monospace">hidden conflicting beliefs</text>
+        <circle id="ch12-marker" cx="300" cy="65" r="10" fill="#96660A"/>
+      </svg>
+      <input type="range" id="ch12-slider" min="0" max="100" value="40" aria-label="Belief alignment">
+      <div class="slider-labels"><span>deep conflict</span><span></span><span>fully aligned</span></div>
+      <div class="caption-box" id="ch12-caption" style="min-height:66px"><p>Inconsistent zone: good discipline for a week — then one strange day that erases it. That "strange day" is the hidden belief taking its turn at the wheel.</p></div>
+    </div>
+    <p class="takeaway">Takeaway: When you keep breaking your own rules, ask: "which part of me benefits from breaking them?" That part holds a belief. Find it.</p>
+  </article>
+
+  <!-- CH 13 -->
+  <article class="chapter" id="ch13">
+    <div class="kicker"><span class="chnum">CH 13</span><span class="chpart p3">PART III · THE MIND</span></div>
+    <h3>Managing Mental Energy</h3>
+    <p class="idea p3">Thoughts are tools. You can use them deliberately to drain the pain out of old memories — and change what you believe.</p>
+    <p>The charge on a memory is not permanent. By consciously choosing how you think about an experience, you can reduce its negative energy. The single biggest upgrade this makes possible: <b>redefining mistakes</b>. Society taught us mistakes = shame. For a trader, mistakes = tuition — the only way the market ever teaches. A trader who fears mistakes cannot learn; a trader who mines them improves every week.</p>
+    <p>Douglas lists the compound interest you earn from managing mental energy: steadier <b>confidence</b>, more day-to-day <b>satisfaction</b>, working <b>intuition</b> (it only speaks when fear is quiet), and eventually something like <b>wisdom</b>.</p>
+    <div class="widget">
+      <div class="widget-title">Try it · Defuse a painful memory — tap "Reframe" three times</div>
+      <div style="border:1px solid var(--line2);border-radius:11px;padding:16px;background:#F6F2E9;margin-bottom:12px">
+        <div style="font-family:var(--mono);font-size:.7rem;color:var(--muted);letter-spacing:.1em;margin-bottom:8px">THE MEMORY</div>
+        <p id="ch13-memory" style="margin:0;font-size:1.02rem">"That loss in my third month wiped out 40% of my account. I still feel sick thinking about it."</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <div style="flex:1;min-width:200px">
+          <div style="font-family:var(--mono);font-size:.7rem;color:var(--muted);margin-bottom:6px">NEGATIVE CHARGE: <span id="ch13-pct" style="color:var(--loss)">100%</span></div>
+          <div class="meter charge"><div class="fillL" id="ch13-bar" style="width:100%"></div></div>
+        </div>
+        <div class="btnrow" style="margin:0">
+          <button class="btn amber" id="ch13-reframe">Reframe it 🔧</button>
+          <button class="btn" id="ch13-reset">Reset</button>
+        </div>
+      </div>
+      <div class="caption-box" id="ch13-caption" style="min-height:66px"><p>The event will never change. The charge can. And the charge — not the event — is what drives your next decision.</p></div>
+    </div>
+    <p class="takeaway">Takeaway: You can't delete a memory — but you can defuse it. A defused memory stops making your decisions for you.</p>
+  </article>
+
+  <!-- CH 14 -->
+  <article class="chapter" id="ch14">
+    <div class="kicker"><span class="chnum">CH 14</span><span class="chpart p3">PART III · THE MIND</span></div>
+    <h3>Techniques for Effecting Change</h3>
+    <p class="idea p3">Beliefs can't be deleted — but they can be drained of energy and replaced. This chapter is the actual toolbox.</p>
+    <p>The most practical chapter of Part III. Core idea: a belief is stored energy; you can withdraw energy from an old belief and invest it into a new one through conscious, repeated acts. The tools: <b>writing</b> (thoughts become inspectable once on paper), <b>self-questioning</b>, <b>tiny discipline drills</b>, <b>positive affirmations</b>, and <b>self-hypnosis</b>. Three of them are working below — actually do them, don't just read them.</p>
+
+    <div class="widget">
+      <div class="widget-title">Exercise 1 · The "I am…" audit (from the book, simplified)</div>
+      <p style="font-size:.92rem;color:#3F4756">Write fast statements starting with "I am" — don't censor. Then tap each line: plain <b>facts</b> get crossed out; what remains are <b>beliefs</b>. Any two beliefs that contradict each other are leaking your energy every day.</p>
+      <div class="iam-input">
+        <input type="text" id="iam-text" placeholder='e.g. "I am bad at taking losses"  ·  "I am 34 years old"' maxlength="120">
+        <button class="btn solid-amber" id="iam-add">Add ＋</button>
+      </div>
+      <ul class="iam-list" id="iam-list"></ul>
+      <p id="iam-count" style="font-family:var(--mono);font-size:.76rem;color:var(--muted);margin:10px 0 0">Tap a line to cycle: unmarked → FACT → BELIEF. Nothing you type leaves this page.</p>
+    </div>
+
+    <div class="widget">
+      <div class="widget-title">Exercise 2 · The tiny discipline drill</div>
+      <p style="font-size:.92rem;color:#3F4756">Douglas's method for building self-discipline from zero: pick a <em>small, unimportant</em> task you always avoid, commit to it on a rigid schedule, and observe every excuse your mind produces. The excuses ARE the exercise — each one you notice-and-ignore transfers power from the old self-image to the new one.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px">
+        <select id="drill-task" aria-label="Pick a task">
+          <option>make my bed properly</option>
+          <option>take a 10-minute walk after lunch</option>
+          <option>write a 3-line journal on every trade, same evening</option>
+          <option>no phone for the first 30 minutes of the day</option>
+          <option>review my open positions at a fixed time</option>
+        </select>
+        <select id="drill-days" aria-label="Pick a duration">
+          <option>7 days</option><option>14 days</option><option>21 days</option>
+        </select>
+        <button class="btn amber" id="drill-go">Create my commitment</button>
+      </div>
+      <div class="commit-card" id="drill-card"></div>
+    </div>
+
+    <div class="widget">
+      <div class="widget-title">Exercise 3 · Trader affirmations — shuffle until one stings a little (that's the one you need)</div>
+      <div class="affbox" id="aff-box">"I define my risk before I enter — every single time."</div>
+      <button class="btn amber" id="aff-shuffle">Shuffle 🔀</button>
+    </div>
+    <p class="takeaway">Takeaway: Reading changes nothing. These exercises only work in your notebook, on a schedule, in ink.</p>
+  </article>
+</section>
+<!-- ============ PART IV ============ -->
+<section class="wrap" id="part4">
+  <div class="part-header">
+    <div class="part-tag p4">Part IV · Becoming the Disciplined Trader · Chapters 15–17</div>
+    <h2>Back to the market — with the psychology to use it</h2>
+    <p class="part-sub">The payoff. Douglas re-reads the price chart as a map of other people's emotions, then lays out the concrete steps that turn everything above into a daily practice.</p>
+  </div>
+
+  <!-- CH 15 -->
+  <article class="chapter" id="ch15">
+    <div class="kicker"><span class="chnum">CH 15</span><span class="chpart p4">PART IV · THE METHOD</span></div>
+    <h3>The Psychology of Price Movement</h3>
+    <p class="idea p4">Every chart is a map of other people's emotions. Support and resistance are simply the places where pain and hope are concentrated.</p>
+    <p>Price moves for one mechanical reason: <b>imbalance</b>. Eager buyers must offer higher prices to get filled — price rises. Anxious sellers must accept lower prices — price falls. The last traded price is just the most recent agreement between two people who disagreed about the future.</p>
+    <p><b>Reference points</b> — yesterday's high and low, big round numbers, old tops and bottoms — matter because thousands of traders remember them and have real money attached to those memories. That shared memory is why support and resistance "work": it's not lines that hold — <b>it's people acting at lines.</b></p>
+    <div class="chart-frame" style="margin:18px 0 6px">
+      <div class="frame-head">
+        <span class="frame-title">The chart, read as emotions — pick a view, then tap the numbered markers</span>
+      </div>
+      <div class="seg gr" id="ch15-views" role="group" aria-label="Chart views" style="margin-bottom:12px">
+        <button class="on" data-v="support">Support</button>
+        <button data-v="resistance">Resistance</button>
+        <button data-v="breakout">Breakout &amp; role flip</button>
+        <button data-v="tug">The tug of war</button>
+      </div>
+      <svg viewBox="0 0 760 350" role="img" aria-label="Price chart showing support tests, resistance tests, a breakout, and a retest">
+        <g stroke="rgba(70,76,92,.10)"><line x1="0" y1="70" x2="760" y2="70"/><line x1="0" y1="140" x2="760" y2="140"/><line x1="0" y1="210" x2="760" y2="210"/><line x1="0" y1="280" x2="760" y2="280"/></g>
+        <rect id="ch15-supzone" x="0" y="248" width="560" height="36" rx="4" fill="rgba(21,122,74,.11)" stroke="#157A4A" stroke-dasharray="5 4"/>
+        <text id="ch15-suplbl" x="8" y="300" fill="#157A4A" font-size="11" font-family="IBM Plex Mono,monospace">SUPPORT — buyers won here before</text>
+        <rect id="ch15-reszone" x="240" y="72" width="520" height="34" rx="4" fill="rgba(196,61,47,.10)" stroke="#C43D2F" stroke-dasharray="5 4" style="opacity:.25"/>
+        <text id="ch15-reslbl" x="248" y="64" fill="#C43D2F" font-size="11" font-family="IBM Plex Mono,monospace" style="opacity:.25">RESISTANCE — sellers won here before / buyers trapped above</text>
+        <polyline points="0,185 40,215 80,265 110,235 140,195 170,235 200,268 230,225 260,150 290,120 320,95 350,150 380,205 410,150 440,92 470,130 500,110 530,88 560,60 600,45 630,70 660,95 690,88 720,60 760,50"
+          fill="none" stroke="var(--market)" stroke-width="2.4" stroke-linejoin="round"/>
+        <g id="ch15-markers">
+          <g class="mk" data-k="s1" tabindex="0" role="button" aria-label="First support bounce"><circle cx="80" cy="265" r="13" fill="rgba(21,122,74,.15)"/><circle cx="80" cy="265" r="8" fill="#FCFAF4" stroke="#157A4A" stroke-width="2"/><text x="80" y="269" text-anchor="middle" fill="#157A4A" font-size="9" font-family="IBM Plex Mono,monospace">1</text></g>
+          <g class="mk" data-k="s2" tabindex="0" role="button" aria-label="Second support test"><circle cx="200" cy="268" r="13" fill="rgba(21,122,74,.15)"/><circle cx="200" cy="268" r="8" fill="#FCFAF4" stroke="#157A4A" stroke-width="2"/><text x="200" y="272" text-anchor="middle" fill="#157A4A" font-size="9" font-family="IBM Plex Mono,monospace">2</text></g>
+          <g class="mk" data-k="r1" tabindex="0" role="button" aria-label="First resistance rejection"><circle cx="320" cy="95" r="13" fill="rgba(196,61,47,.15)"/><circle cx="320" cy="95" r="8" fill="#FCFAF4" stroke="#C43D2F" stroke-width="2"/><text x="320" y="99" text-anchor="middle" fill="#C43D2F" font-size="9" font-family="IBM Plex Mono,monospace">3</text></g>
+          <g class="mk" data-k="r2" tabindex="0" role="button" aria-label="Second resistance rejection"><circle cx="440" cy="92" r="13" fill="rgba(196,61,47,.15)"/><circle cx="440" cy="92" r="8" fill="#FCFAF4" stroke="#C43D2F" stroke-width="2"/><text x="440" y="96" text-anchor="middle" fill="#C43D2F" font-size="9" font-family="IBM Plex Mono,monospace">4</text></g>
+          <g class="mk" data-k="bo" tabindex="0" role="button" aria-label="Breakout"><circle cx="560" cy="60" r="13" fill="rgba(150,102,10,.20)"/><circle cx="560" cy="60" r="8" fill="#FCFAF4" stroke="#96660A" stroke-width="2"/><text x="560" y="64" text-anchor="middle" fill="#96660A" font-size="9" font-family="IBM Plex Mono,monospace">5</text></g>
+          <g class="mk" data-k="rt" tabindex="0" role="button" aria-label="Retest — role flip"><circle cx="660" cy="95" r="13" fill="rgba(150,102,10,.20)"/><circle cx="660" cy="95" r="8" fill="#FCFAF4" stroke="#96660A" stroke-width="2"/><text x="660" y="99" text-anchor="middle" fill="#96660A" font-size="9" font-family="IBM Plex Mono,monospace">6</text></g>
+        </g>
+        <g id="ch15-tuggroup" style="opacity:0" font-family="IBM Plex Mono,monospace" font-size="11">
+          <text x="140" y="322" text-anchor="middle" fill="#157A4A">▲ down here, buyers are stronger</text>
+          <text x="380" y="34" text-anchor="middle" fill="#C43D2F">▼ up here, sellers are stronger</text>
+        </g>
+      </svg>
+      <div class="caption-box" id="ch15-caption" style="min-height:120px">
+        <span class="who" style="color:var(--market)">SUPPORT · WHY PRICE BOUNCES AT MARKERS 1 &amp; 2</span>
+        <p>A support level is a price where buyers won before. When price returns there, three groups buy at the same place: past buyers defend their entry, new buyers see a "discount" that already proved itself once, and short sellers buy to close and bank profits. Three groups buying at one price = the bounce. Nothing magical — just memory plus money.</p>
+      </div>
+    </div>
+    <p class="takeaway">Takeaway: Don't ask "what will the price do?" Ask "who is trapped right now — and what will they be forced to do?"</p>
+  </article>
+
+  <!-- CH 16 -->
+  <article class="chapter" id="ch16">
+    <div class="kicker"><span class="chnum">CH 16</span><span class="chpart p4">PART IV · THE METHOD</span></div>
+    <h3>The Steps to Success</h3>
+    <p class="idea p4">Discipline is not a personality trait. It's a set of learnable steps — here are all nine. Open each one, and tick the ones you're ready to commit to.</p>
+    <div class="widget">
+      <div class="widget-title">Your discipline plan</div>
+      <div class="progress-track"><div class="fill" id="ch16-fill"></div></div>
+      <p id="ch16-count" style="font-family:var(--mono);font-size:.78rem;color:var(--muted);margin-bottom:14px">Committed: 0 / 9</p>
+
+      <details class="stepacc"><summary><span class="sn">01</span>Trade with true risk capital<span class="arrow">▸</span></summary>
+        <div class="body">Money whose loss will not change your life. Scared money cannot think — when rent is on the line, every tick is an emotional emergency. Douglas even suggests mentally allocating your early losses as tuition for your trading education.
+        <label><input type="checkbox" class="ch16-box"> I commit to this</label></div></details>
+
+      <details class="stepacc"><summary><span class="sn">02</span>Predefine every loss — before you enter<span class="arrow">▸</span></summary>
+        <div class="body">Know the exact price where your idea is wrong, and the exact amount you'll pay to find out. A loss defined in advance loses its power to frighten you mid-trade — it becomes a planned business expense instead of a personal emergency.
+        <label><input type="checkbox" class="ch16-box"> I commit to this</label></div></details>
+
+      <details class="stepacc"><summary><span class="sn">03</span>Execute without fear — by building self-trust<span class="arrow">▸</span></summary>
+        <div class="body">Fear at the moment of clicking comes from not trusting yourself to handle what happens next. Self-trust is built one kept-rule at a time: every time you honour your own rule, fear loses a little ground and freedom gains it.
+        <label><input type="checkbox" class="ch16-box"> I commit to this</label></div></details>
+
+      <details class="stepacc"><summary><span class="sn">04</span>Redefine mistakes and missed trades<span class="arrow">▸</span></summary>
+        <div class="body">A mistake is information about your current skill level — nothing more. A missed trade costs nothing: the market manufactures new opportunities forever. Chasing what you missed is how brand-new losses are born.
+        <label><input type="checkbox" class="ch16-box"> I commit to this</label></div></details>
+
+      <details class="stepacc"><summary><span class="sn">05</span>Master ONE market behaviour first<span class="arrow">▸</span></summary>
+        <div class="body">Pick one repeatable pattern and trade only that until it's boring. Depth before breadth: this prevents information overload, and builds the kind of confidence that only comes from genuine expertise in something specific.
+        <label><input type="checkbox" class="ch16-box"> I commit to this</label></div></details>
+
+      <details class="stepacc"><summary><span class="sn">06</span>Execute your system flawlessly<span class="arrow">▸</span></summary>
+        <div class="body">Follow your system's signals exactly — especially on the days you don't feel like it. In the learning phase, executing correctly matters more than profiting. Profits are the system's job; flawless execution is yours.
+        <label><input type="checkbox" class="ch16-box"> I commit to this</label></div></details>
+
+      <details class="stepacc"><summary><span class="sn">07</span>Think in probabilities<span class="arrow">▸</span></summary>
+        <div class="body">Any single trade is close to a coin flip with an edge. You don't need to know what happens next — you need to take every valid setup so the edge can express itself over a series of trades. One trade means nothing; twenty trades mean everything.
+        <label><input type="checkbox" class="ch16-box"> I commit to this</label></div></details>
+
+      <details class="stepacc"><summary><span class="sn">08</span>Stay objective — release the demand to be right<span class="arrow">▸</span></summary>
+        <div class="body">Objectivity means having no emotional stake in one particular outcome. Warning signs you've lost it: arguing with the market, collecting only confirming information, feeling the market is "out to get you", needing this trade to work.
+        <label><input type="checkbox" class="ch16-box"> I commit to this</label></div></details>
+
+      <details class="stepacc"><summary><span class="sn">09</span>Monitor yourself<span class="arrow">▸</span></summary>
+        <div class="body">Regularly ask mid-session: "What am I feeling right now — and is it about this trade, or about an old memory?" Emotional self-awareness is the early-warning system for every other error on this list.
+        <label><input type="checkbox" class="ch16-box"> I commit to this</label></div></details>
+    </div>
+    <p class="takeaway">Takeaway: Print these nine. Every trading disaster you'll ever have is a violation of one of them.</p>
+  </article>
+
+  <!-- CH 17 -->
+  <article class="chapter" id="ch17">
+    <div class="kicker"><span class="chnum">CH 17</span><span class="chpart p4">PART IV · THE METHOD</span></div>
+    <h3>A Final Note</h3>
+    <p class="idea p4">In the end, the market pays you what you believe you deserve.</p>
+    <p>Douglas closes with his deepest claim: consistent profits require more than skill — they require a <b>self-image that can accept those profits</b>. Traders with quiet self-worth problems find remarkably creative ways to give money back to the market: oversizing after a winning streak, "accidentally" skipping the best setups, blowing up right before a milestone.</p>
+    <p>So the final work is identity work: keep learning, keep adapting, and keep raising the internal ceiling on what you believe you're allowed to have. Do that, and the trading results follow almost as a side effect.</p>
+    <div class="widget">
+      <div class="widget-title">The whole book, in one line</div>
+      <div class="affbox" style="font-size:1.25rem">The market is a mirror. Polish the mind — and the trading takes care of itself.</div>
+      <p style="font-family:var(--mono);font-size:.76rem;color:var(--muted);margin:4px 0 0">— this page's one-line summary of Douglas's argument</p>
+    </div>
+    <p class="takeaway">Takeaway: You don't trade the market. You trade your beliefs about the market. Train the beliefs.</p>
+  </article>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section class="wrap" id="quiz">
+  <div class="part-header">
+    <div class="part-tag p1">Test yourself · 10 questions</div>
+    <h2>Did the book stick?</h2>
+    <p class="part-sub">One question per major idea. Tap an answer — you get instant feedback and the chapter to revisit.</p>
+  </div>
+  <div id="quiz-area" style="margin-top:22px"></div>
+  <div id="quiz-score"></div>
+</section>
+
+<!-- ============ CHEAT SHEET ============ -->
+<section class="wrap" id="cheatsheet">
+  <div class="part-header">
+    <div class="part-tag p4">If you remember only ten things</div>
+    <h2>The pocket version</h2>
+  </div>
+  <div class="cheatgrid">
+    <div class="cheat"><span class="n">01 · CH 1</span><p><b>The edge is mental.</b> Tools and information are available to everyone. Discipline isn't.</p></div>
+    <div class="cheat"><span class="n">02 · CH 2</span><p><b>Society's rules fail here.</b> Effort ≠ reward, mistakes ≠ shame, and nobody gives you structure.</p></div>
+    <div class="cheat"><span class="n">03 · CH 3</span><p><b>Price is a vote, not a truth.</b> Trade what the market is doing, not what it "should" do.</p></div>
+    <div class="cheat"><span class="n">04 · CH 4–5</span><p><b>Trades don't end by themselves.</b> Define your loss and your "enough" before you enter.</p></div>
+    <div class="cheat"><span class="n">05 · CH 6</span><p><b>Write your own rules</b> — and own every result. Blame is the most expensive comfort there is.</p></div>
+    <div class="cheat"><span class="n">06 · CH 7</span><p><b>Reasons are stories.</b> Orders move price. When news and price disagree, believe the price.</p></div>
+    <div class="cheat"><span class="n">07 · CH 9–10</span><p><b>You see your past, not the market.</b> Fear narrows perception and creates what it dreads.</p></div>
+    <div class="cheat"><span class="n">08 · CH 13–14</span><p><b>Memories can be defused.</b> Reframe losses into rules. Mistakes are tuition, not shame.</p></div>
+    <div class="cheat"><span class="n">09 · CH 15</span><p><b>Charts map emotions.</b> Support and resistance work because trapped traders act at remembered prices.</p></div>
+    <div class="cheat"><span class="n">10 · CH 16–17</span><p><b>Execution first, profits second.</b> And your self-worth is the ceiling on your equity curve.</p></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>Built as a personal study companion for <b style="color:var(--text)">The Disciplined Trader: Developing Winning Attitudes</b> — Mark Douglas, 1990 (the earlier of his two classics; <i>Trading in the Zone</i> came in 2001).</div>
+    <div>All explanations are paraphrased in simple English. For the full depth — especially the Part III exercises — the book itself is worth your shelf time.</div>
+    <div style="font-family:var(--mono);font-size:.72rem;margin-top:6px"><a href="#top" onclick="window.scrollTo({top:0});return false" style="color:var(--market)">▲ back to the top</a></div>
+  </div>
+</footer>
+<script>
+(function(){
+"use strict";
+var $ = function(s){ return document.querySelector(s); };
+var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- reading progress ---------- */
+window.addEventListener('scroll', function(){
+  var h = document.documentElement;
+  var pct = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+  $('#progress').style.width = pct + '%';
+}, {passive:true});
+
+/* ---------- HERO: emotional chart ---------- */
+var EMOTIONS = [
+  {c:'var(--market)', t:'1 · CONFIDENCE — ENTRY', p:'"My analysis says buy. This one looks good." A calm, reasonable start — every disaster begins this way.', x:60, y:205},
+  {c:'var(--market)', t:'2 · EXCITEMENT', p:'"I knew it! Let me add more." Winning feels like proof of genius. Position size quietly grows.', x:240, y:120},
+  {c:'var(--mind)', t:'3 · EUPHORIA — THE TOP', p:'"I\'m unstoppable. This is easy money." You feel safest at the exact moment of maximum danger. Notice: the feeling peaks with the price.', x:340, y:62},
+  {c:'var(--mind)', t:'4 · DENIAL', p:'"Just a healthy dip. It\'ll come back." The first drop is explained away. No exit plan existed, so no exit happens.', x:410, y:92},
+  {c:'var(--loss)', t:'5 · FEAR', p:'"Okay, this is bad. But if I sell now I lock in the loss…" The mind starts filtering: only hopeful information gets through.', x:490, y:175},
+  {c:'var(--loss)', t:'6 · DESPERATION', p:'"Just let me get back to breakeven and I\'ll never do this again." Bargaining with a market that doesn\'t know you exist.', x:620, y:247},
+  {c:'var(--loss)', t:'7 · CAPITULATION', p:'"Get me out. I can\'t watch this anymore." Usually near the exact bottom — which is precisely where the disciplined trader is buying.', x:700, y:272}
+];
+var heroCap = $('#heroCaption'), heroHalo = $('#heroHalo');
+var heroIdx = 0, heroTimer = null, heroInteracted = false;
+function showEmotion(i){
+  heroIdx = i;
+  var e = EMOTIONS[i];
+  heroHalo.setAttribute('cx', e.x); heroHalo.setAttribute('cy', e.y);
+  heroCap.innerHTML = '<span class="who" style="color:'+e.c+'">'+e.t+'</span><p>'+e.p+'</p>';
+}
+$$('#heroMarkers .emo').forEach(function(g){
+  var act = function(){ heroInteracted = true; if(heroTimer){clearInterval(heroTimer); heroTimer=null;} showEmotion(+g.dataset.idx); };
+  g.addEventListener('click', act);
+  g.addEventListener('keydown', function(ev){ if(ev.key==='Enter'||ev.key===' '){ev.preventDefault(); act();} });
+  g.style.cursor = 'pointer';
+});
+if(!reduceMotion){
+  heroTimer = setInterval(function(){
+    if(heroInteracted) return;
+    showEmotion((heroIdx + 1) % EMOTIONS.length);
+  }, 2800);
+}
+
+/* ---------- CH1 toggle ---------- */
+var ch1Data = {
+  a:{items:['A better indicator or a "secret" system','Faster news and more information','More screen time, more effort','Bigger starting capital'],
+     note:'All of these are available to everyone — and most people who have them still lose.'},
+  b:{items:['Discipline to write rules — and follow them','Emotional control when money is moving','Adaptability: updating beliefs when the market changes','Self-trust: acting on your own signals without hesitation'],
+     note:'None of these can be bought or downloaded. All of them can be trained. That is the entire book.'}
+};
+function ch1Set(k){
+  $('#ch1-list').innerHTML = ch1Data[k].items.map(function(i){return '<li>'+i+'</li>';}).join('');
+  $('#ch1-note').textContent = ch1Data[k].note;
+  $('#ch1-a').classList.toggle('on', k==='a');
+  $('#ch1-b').classList.toggle('on', k==='b');
+}
+$('#ch1-a').addEventListener('click', function(){ch1Set('a');});
+$('#ch1-b').addEventListener('click', function(){ch1Set('b');});
+
+/* ---------- flip cards (ch2 & ch7) ---------- */
+$$('.flip').forEach(function(card){
+  card.addEventListener('click', function(){
+    var flipped = card.classList.toggle('flipped');
+    card.querySelector('.txt').textContent = flipped ? card.dataset.back : card.dataset.front;
+    card.querySelector('.tag').textContent = flipped ? (card.dataset.front.indexOf('📰')===0 ? 'What actually happened' : 'Market rule') : (card.dataset.front.indexOf('📰')===0 ? card.querySelector('.tag').dataset.orig || 'Headline' : 'Everyday rule');
+    card.querySelector('.hintline').textContent = flipped ? 'tap to go back' : 'tap ↻';
+  });
+  var tag = card.querySelector('.tag');
+  tag.dataset.orig = tag.textContent;
+});
+
+/* ---------- CH3 consensus slider ---------- */
+var ch3Slider = $('#ch3-slider'), ch3Price = $('#ch3-price'), ch3Cap = $('#ch3-caption');
+ch3Slider.addEventListener('input', function(){
+  var v = +ch3Slider.value;                  // 0..100
+  var price = Math.round(470 + v * 0.6);     // 470..530
+  ch3Price.textContent = price;
+  ch3Price.className = 'readout ' + (price>502 ? 'up' : price<498 ? 'dn' : 'flat');
+  var msg;
+  if(v < 25) msg = '<p>The crowd is dumping and price is at <b>'+price+'</b> — far below your "fair" 500. You may be completely right about the value… and you will still lose money every minute you fight this selling. <b>Right ≠ profitable.</b></p>';
+  else if(v < 45) msg = '<p>Sellers have the edge. Price drifts under your fair value. The market isn\'t "wrong" — it simply doesn\'t consult you. It only counts orders.</p>';
+  else if(v <= 55) msg = '<p>Roughly balanced. Price hovers near 500. Note: it agrees with you by coincidence, not out of respect.</p>';
+  else if(v < 75) msg = '<p>Buyers are pressing. Price trades above your fair value. Is the market "overvalued"? Doesn\'t matter — the traders pushing it up have the force right now.</p>';
+  else msg = '<p>A buying stampede — price at <b>'+price+'</b>. Shorting here because "it\'s too expensive" means standing in front of the herd holding a spreadsheet. The market is always right, because the market is the one holding the money.</p>';
+  ch3Cap.innerHTML = msg;
+});
+
+/* ---------- CH4 losing-trade simulator ---------- */
+var ch4 = {pts:[[10,20]], loss:0, done:false};
+function ch4Draw(){
+  $('#ch4-line').setAttribute('points', ch4.pts.map(function(p){return p[0]+','+p[1];}).join(' '));
+  $('#ch4-loss').textContent = (ch4.loss===0?'0':'-'+ch4.loss) + ' pts';
+}
+function ch4Msg(html){ $('#ch4-caption').innerHTML = '<p>'+html+'</p>'; }
+$('#ch4-hold').addEventListener('click', function(){
+  if(ch4.done){ ch4Msg('This round is over. Tap <b>Restart</b> to play again.'); return; }
+  var last = ch4.pts[ch4.pts.length-1];
+  var bounce = Math.random() < 0.3;
+  var dy = bounce ? -(2+Math.random()*4) : (5+Math.random()*9);
+  var y = Math.min(122, last[1] + dy);
+  var x = Math.min(315, last[0] + 14);
+  ch4.pts.push([x,y]);
+  ch4.loss = Math.round((y-20) * 0.55);
+  ch4Draw();
+  if(bounce && ch4.loss > 5) ch4Msg('A small bounce! <b>This is the trap.</b> Tiny recoveries are exactly what keep hope alive — "see, it\'s coming back!" It isn\'t back. You\'re still down '+ch4.loss+'.');
+  else if(ch4.loss < 10) ch4Msg('A small dip. Easy and cheap to cut here — but also easy to hope. This is the moment discipline is decided.');
+  else if(ch4.loss < 25) ch4Msg('Now cutting hurts. Notice the trick: hope grows stronger exactly when it becomes more dangerous.');
+  else if(ch4.loss < 45) ch4Msg('The loss is now big enough that accepting it feels like accepting "I am a failure." So the mind refuses. This is no longer a trade — it\'s an identity crisis with a ticker.');
+  else { ch4.done = true; ch4Msg('<b>Margin call.</b> This is how accounts die: not in one bad trade, but in one refusal to take a small loss. In a casino, the wheel would have stopped you long ago. Here, only YOU could have — and didn\'t.'); }
+  if(x>=315 && !ch4.done){ ch4.done = true; ch4Msg('You ran out of road still holding. Total damage: <b>'+ch4.loss+' points</b> — many times the cost of the first exit you refused.'); }
+});
+$('#ch4-cut').addEventListener('click', function(){
+  if(ch4.done){ ch4Msg('Round over. Tap <b>Restart</b>.'); return; }
+  ch4.done = true;
+  if(ch4.loss===0) ch4Msg('Cut at breakeven before it even hurt. A bit trigger-happy — but far better than the alternative you just avoided.');
+  else if(ch4.loss<15) ch4Msg('<b>Loss taken: '+ch4.loss+' points.</b> It stings — and it\'s over. Tomorrow you trade with a clear head and your capital intact. This is what a professional loss looks like: small, planned, boring.');
+  else ch4Msg('<b>Loss taken: '+ch4.loss+' points.</b> Late, but you still did the hard thing. The trader who can do this survives long enough to get good.');
+});
+$('#ch4-reset').addEventListener('click', function(){
+  ch4 = {pts:[[10,20]], loss:0, done:false}; ch4Draw();
+  ch4Msg('The trade just opened. Small losses are cheap here — the question is whether you\'ll pay while it\'s cheap.');
+});
+
+/* ---------- CH5 profit game ---------- */
+var ch5;
+function ch5Init(){
+  ch5 = {pts:[[10,110]], pnl:0, peak:0, t:0, turn: 6 + Math.floor(Math.random()*7), done:false};
+  $('#ch5-line').setAttribute('points','10,110');
+  $('#ch5-pnl').textContent = '+0 pts'; $('#ch5-pnl').className='readout up';
+  $('#ch5-caption').innerHTML = '<p>You\'re up a little. Greed says "wait". Discipline asks: what was your target before you entered?</p>';
+}
+function ch5Draw(){
+  $('#ch5-line').setAttribute('points', ch5.pts.map(function(p){return p[0]+','+p[1];}).join(' '));
+  var el = $('#ch5-pnl');
+  el.textContent = (ch5.pnl>=0?'+':'')+ch5.pnl+' pts';
+  el.className = 'readout ' + (ch5.pnl>0?'up':ch5.pnl<0?'dn':'flat');
+}
+$('#ch5-wait').addEventListener('click', function(){
+  if(ch5.done){ $('#ch5-caption').innerHTML='<p>Round over. Tap <b>Play again</b>.</p>'; return; }
+  ch5.t++;
+  var last = ch5.pts[ch5.pts.length-1];
+  var dy = ch5.t <= ch5.turn ? -(4+Math.random()*8) : (7+Math.random()*10);
+  var y = Math.max(10, Math.min(126, last[1] + dy));
+  var x = Math.min(315, last[0] + 14);
+  ch5.pts.push([x,y]);
+  ch5.pnl = Math.round((110-y)*0.6);
+  ch5.peak = Math.max(ch5.peak, ch5.pnl);
+  ch5Draw();
+  var cap = $('#ch5-caption');
+  if(ch5.t < ch5.turn) cap.innerHTML = '<p>Still climbing. Notice the feeling: every green tick makes "a little more" sound more reasonable. Greed never announces itself — it sounds like optimism.</p>';
+  else if(ch5.pnl > 0) cap.innerHTML = '<p>It turned. You\'re still up <b>'+ch5.pnl+'</b>, but the peak was <b>+'+ch5.peak+'</b>. Now a new voice appears: "I\'ll exit when it gets back to the high." That voice is denial wearing greed\'s clothes.</p>';
+  else cap.innerHTML = '<p><b>You turned a winner into a loser</b> — the most painful trade there is. The market never rang a bell at the top. It never does. The bell was always yours to ring.</p>';
+  if(x>=315){ ch5.done = true; }
+});
+$('#ch5-book').addEventListener('click', function(){
+  if(ch5.done){ return; }
+  ch5.done = true;
+  var cap = $('#ch5-caption');
+  if(ch5.t===0) cap.innerHTML = '<p>Booked instantly at +0. That\'s fear, not discipline — the opposite error. Discipline means a planned target, not the nearest exit.</p>';
+  else if(ch5.t < ch5.turn) cap.innerHTML = '<p><b>Booked +'+ch5.pnl+'.</b> The market kept rising after you left? Fine. You will never catch tops — "enough" is a decision you make, not a number the market gives you. Consistent "enough" beats occasional "everything".</p>';
+  else if(ch5.pnl>0) cap.innerHTML = '<p><b>Booked +'+ch5.pnl+'</b> — after giving back '+(ch5.peak-ch5.pnl)+' from the peak of +'+ch5.peak+'. That giveback was the price of not deciding "how much is enough" in advance.</p>';
+  else cap.innerHTML = '<p>Booked at <b>'+ch5.pnl+'</b>. A winner became a loser while you waited for "more". The lesson costs less here than it does with real money.</p>';
+});
+$('#ch5-reset').addEventListener('click', ch5Init);
+ch5Init();
+
+/* ---------- CH6 rules toggle ---------- */
+function ch6Set(mode){
+  $('#ch6-none').classList.toggle('on', mode==='none');
+  $('#ch6-rules').classList.toggle('on', mode==='rules');
+  $('#ch6-questions').style.display = mode==='none' ? '' : 'none';
+  $('#ch6-structure').style.display = mode==='rules' ? '' : 'none';
+  $('#ch6-caption').innerHTML = mode==='none'
+    ? '<p>No rules: the market becomes an endless stream of unanswerable questions, so you end up copying whoever seems confident — the herd. And the herd, Douglas notes, is just people copying each other.</p>'
+    : '<p>Same chart — but every question already has an answer, written <b>before</b> emotion arrived. Entry zone, exact stop, target, risk. The market is still a river with no banks; you just brought your own banks.</p>';
+}
+$('#ch6-none').addEventListener('click', function(){ch6Set('none');});
+$('#ch6-rules').addEventListener('click', function(){ch6Set('rules');});
+
+/* ---------- CH8 stepper ---------- */
+var ch8Data = [
+  {w:'STAGE 1 · PERCEPTION', c:'var(--market)', p:'Learn to read the market objectively — seeing what is actually there, not what your last painful trade taught you to fear. A frightened mind narrows; it physically cannot see all the options.'},
+  {w:'STAGE 2 · EXECUTION', c:'var(--market)', p:'Fear at the moment of clicking comes from memories of past pain, not from the current trade. If you can\'t act instantly on your own signal, perfect perception is worthless. This stage is won by building self-trust, one kept rule at a time.'},
+  {w:'STAGE 3 · ACCUMULATION', c:'var(--mind)', p:'The strangest stage: some traders can win but cannot KEEP winnings, because deep down they don\'t believe they deserve them. Self-worth quietly caps the equity curve. (Douglas returns to this in the final chapter.)'}
+];
+$$('#ch8-steps .step').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    $$('#ch8-steps .step').forEach(function(b){b.classList.remove('on');});
+    btn.classList.add('on');
+    var d = ch8Data[+btn.dataset.i];
+    $('#ch8-caption').innerHTML = '<span class="who" style="color:'+d.c+'">'+d.w+'</span><p>'+d.p+'</p>';
+  });
+});
+
+/* ---------- CH9 mind chips ---------- */
+var ch9Data = {
+  pos:{t:'POSITIVE EMOTIONS', p:'Confidence, joy, acceptance, peace. Their key property: they OPEN perception. A calm mind sees more of the chart, more options, more of what\'s actually happening.'},
+  neg:{t:'NEGATIVE EMOTIONS', p:'Fear, anger, stress, the feeling of betrayal. They NARROW perception into threat-detection mode. In trading: fear makes you see only the scenario you dread — and miss everything else.'},
+  beliefs:{t:'BELIEFS', p:'Your background rules about how reality works ("losses mean I\'m a failure", "money must be earned with struggle"). Mostly invisible to you — and yet they filter every chart you look at.'},
+  memories:{t:'MEMORIES', p:'Stored experience, each carrying a + or − emotional charge. The charge, not the event, is what acts on you. A heavily charged loss can fire years later as instant, "unexplainable" hesitation.'},
+  assoc:{t:'ASSOCIATIONS', p:'Instant automatic links: "this setup looks like the time I lost big." Faster than thought. Useful when trained on real patterns; destructive when trained on pain.'},
+  expect:{t:'EXPECTATIONS', p:'What you demand from the future. The raw material of disappointment: pain = the size of the gap between expectation and what happened. Rigid expectations make an unpredictable market unbearable.'},
+  illus:{t:'ILLUSIONS', p:'Denial, rationalisation, distortion — the mind\'s painkillers. In trading they sound like: "it\'s not a loss until I sell." They reduce pain today by increasing it tomorrow.'},
+  intuit:{t:'INTUITION', p:'Genuine pattern recognition from deep experience. Douglas\'s catch: it only becomes audible when fear is quiet. A frightened mind can\'t tell intuition from anxiety.'},
+  needs:{t:'NEEDS & DREAMS', p:'The engine underneath: what you actually want money to do for you. Unexamined needs ("prove myself to my family") get attached to trades — and then no position size is ever enough.'},
+  creat:{t:'CREATIVITY', p:'The capacity to imagine something you\'ve never experienced. It matters because change requires imagining a version of you that doesn\'t exist yet — the disciplined one.'}
+};
+$$('#ch9-chips .chip').forEach(function(chip){
+  chip.addEventListener('click', function(){
+    $$('#ch9-chips .chip').forEach(function(c){c.classList.remove('on');});
+    chip.classList.add('on');
+    var d = ch9Data[chip.dataset.k];
+    $('#ch9-caption').innerHTML = '<span class="who" style="color:var(--mind)">'+d.t+'</span><p>'+d.p+'</p>';
+  });
+});
+
+/* ---------- CH10 lens ---------- */
+$('#ch10-a').addEventListener('click', function(){
+  $('#ch10-caption').innerHTML = '<span class="who" style="color:var(--loss)">LENS A · THE BURNED TRADER</span><p>Sees danger: "It\'s crashing again. Stay away — or short it!" He misses the bounce, which confirms his belief that "the market is against me." The loop tightens. Note: he isn\'t stupid. His perception is doing exactly what his charged memories tell it to.</p>';
+});
+$('#ch10-b').addEventListener('click', function(){
+  $('#ch10-caption').innerHTML = '<span class="who" style="color:var(--market)">LENS B · THE NEUTRAL TRADER</span><p>Sees a routine retest: "Buyers defended this level twice. My risk is defined just below it." She takes the trade with a stop, comfortable being wrong. Same chart. Different past. Different trade. That is the entire chapter in one image.</p>';
+});
+
+/* ---------- CH11 knowledge circle ---------- */
+var ch11S = $('#ch11-slider');
+ch11S.addEventListener('input', function(){
+  var v = +ch11S.value;
+  var r = 16 + v * 1.15;
+  $('#ch11-circle').setAttribute('r', r);
+  var cap = $('#ch11-caption');
+  if(v<34) cap.innerHTML = '<p>Small circle: most market moves feel random, personal, or rigged against you. Surprises everywhere — and surprises are expensive.</p>';
+  else if(v<70) cap.innerHTML = '<p>Growing: patterns start repeating. Some moves that used to shock you now look familiar. Frustration drops — it was never the market\'s hostility, only your circle\'s edge.</p>';
+  else cap.innerHTML = '<p>Large circle: most market behaviour is understandable, expected, even boring. But note — the outer circle also keeps moving. The moment you stop expanding, the gap starts growing again. Adapting is the job.</p>';
+});
+
+/* ---------- CH12 alignment ---------- */
+var ch12S = $('#ch12-slider');
+ch12S.addEventListener('input', function(){
+  var v = +ch12S.value;
+  var fwd = 30 + v*1.4, back = 130 - v*1.15;
+  $('#ch12-fwd').innerHTML = '<line x1="300" y1="65" x2="'+(300+fwd)+'" y2="65" stroke="#157A4A" stroke-width="7" stroke-linecap="round"/><path d="M'+(300+fwd)+',55 L'+(324+fwd)+',65 L'+(300+fwd)+',75 z" fill="#157A4A"/>';
+  $('#ch12-back').innerHTML = back > 12
+    ? '<line x1="300" y1="95" x2="'+(300-back)+'" y2="95" stroke="#C43D2F" stroke-width="7" stroke-linecap="round"/><path d="M'+(300-back)+',85 L'+(276-back)+',95 L'+(300-back)+',105 z" fill="#C43D2F"/>'
+    : '';
+  $('#ch12-marker').setAttribute('cx', 120 + v*5.2);
+  var cap = $('#ch12-caption');
+  if(v<30) cap.innerHTML = '<p><b>Sabotage zone.</b> You\'ll "mysteriously" break your rules at the worst moments — hesitating on winners, freezing on stops. It isn\'t weakness; it\'s a hidden belief winning the tug of war.</p>';
+  else if(v<70) cap.innerHTML = '<p><b>Inconsistent zone.</b> Good discipline for a week — then one strange day that erases it. That "strange day" is the hidden belief taking its turn at the wheel.</p>';
+  else cap.innerHTML = '<p><b>Aligned.</b> Following rules stops requiring willpower — there\'s no internal opposition burning your energy. This, not motivation, is what effortless discipline actually is.</p>';
+});
+
+/* ---------- CH13 reframe ---------- */
+var ch13Stage = 0;
+var ch13Frames = [
+  {pct:100, mem:'"That loss in my third month wiped out 40% of my account. I still feel sick thinking about it."', cap:'The event will never change. The charge can. And the charge — not the event — is what drives your next decision.'},
+  {pct:70, mem:'"That loss happened because I traded without a stop-loss. Not because I\'m cursed, and not because the market hates me."', cap:'First reframe: from fate to cause. The moment a loss has a mechanical cause, it stops being an identity verdict.'},
+  {pct:40, mem:'"That loss is the reason I now define my risk before every single entry."', cap:'Second reframe: the memory now points forward — it produced a rule. Its energy is being converted, not suppressed.'},
+  {pct:10, mem:'"That loss was my tuition fee. It bought the rule that protects my account every single day."', cap:'Defused. The memory remains, the facts remain — but it no longer grabs the steering wheel when a chart dips. This is what Douglas means by managing mental energy.'}
+];
+function ch13Render(){
+  var f = ch13Frames[ch13Stage];
+  $('#ch13-memory').textContent = f.mem;
+  $('#ch13-bar').style.width = f.pct + '%';
+  $('#ch13-pct').textContent = f.pct + '%';
+  $('#ch13-pct').style.color = f.pct>60 ? 'var(--loss)' : f.pct>25 ? 'var(--mind)' : 'var(--market)';
+  $('#ch13-caption').innerHTML = '<p>'+f.cap+'</p>';
+}
+$('#ch13-reframe').addEventListener('click', function(){
+  if(ch13Stage < 3){ ch13Stage++; ch13Render(); }
+  else $('#ch13-caption').innerHTML = '<p>Fully defused. In real life this takes weeks of deliberate re-thinking, not three taps — but the mechanism is exactly this one.</p>';
+});
+$('#ch13-reset').addEventListener('click', function(){ ch13Stage = 0; ch13Render(); });
+
+/* ---------- CH14 exercises ---------- */
+function iamAdd(){
+  var inp = $('#iam-text');
+  var v = inp.value.trim();
+  if(!v) return;
+  var li = document.createElement('li');
+  li.dataset.state = '0';
+  var span = document.createElement('span'); span.textContent = v;
+  var st = document.createElement('span'); st.className='state'; st.textContent='tap to sort';
+  li.appendChild(span); li.appendChild(st);
+  li.addEventListener('click', function(){
+    var s = (+li.dataset.state + 1) % 3;
+    li.dataset.state = s;
+    li.classList.toggle('fact', s===1);
+    li.classList.toggle('belief', s===2);
+    st.textContent = s===1 ? 'FACT ✕' : s===2 ? 'BELIEF ●' : 'tap to sort';
+    iamCount();
+  });
+  $('#iam-list').appendChild(li);
+  inp.value=''; inp.focus();
+  iamCount();
+}
+function iamCount(){
+  var beliefs = $$('#iam-list li.belief').length;
+  var facts = $$('#iam-list li.fact').length;
+  var total = $$('#iam-list li').length;
+  var msg = 'Tap a line to cycle: unmarked → FACT → BELIEF. Nothing you type leaves this page.';
+  if(total>0) msg = total+' statement'+(total>1?'s':'')+' · '+facts+' fact'+(facts!==1?'s':'')+' crossed out · '+beliefs+' belief'+(beliefs!==1?'s':'')+' found.';
+  if(beliefs>=2) msg += ' Now the real exercise: do any two of your beliefs contradict each other? That contradiction is where your energy leaks.';
+  $('#iam-count').textContent = msg;
+}
+$('#iam-add').addEventListener('click', iamAdd);
+$('#iam-text').addEventListener('keydown', function(e){ if(e.key==='Enter') iamAdd(); });
+
+$('#drill-go').addEventListener('click', function(){
+  var task = $('#drill-task').value, days = $('#drill-days').value;
+  var card = $('#drill-card');
+  card.classList.add('show');
+  card.innerHTML = '<b>My commitment:</b> For the next '+days+', I will '+task+' — at the same time every day, no exceptions.<br><br>When my mind offers an excuse, I will <b>write the excuse down</b> and do the task anyway. The excuses are the data: each one is a belief showing its face.<br><br><span style="font-family:var(--mono);font-size:.75rem;color:var(--muted)">Why something so small? Because the skill being trained is not the task — it\'s keeping a promise to yourself. That exact skill is what "honouring your stop-loss" is made of.</span>';
+});
+
+var AFFS = [
+  '"I define my risk before I enter — every single time."',
+  '"A loss executed by my rules is a good trade."',
+  '"I don\'t need this trade. There is always another."',
+  '"I trade what the market is doing — not what I wish it would do."',
+  '"My job is flawless execution. Profits are a by-product."',
+  '"I am comfortable being wrong quickly and cheaply."',
+  '"Missed opportunities cost nothing. The market makes more every day."',
+  '"I release the need to win this one back."'
+];
+var affIdx = 0;
+$('#aff-shuffle').addEventListener('click', function(){
+  affIdx = (affIdx + 1 + Math.floor(Math.random()*(AFFS.length-1))) % AFFS.length;
+  $('#aff-box').textContent = AFFS[affIdx];
+});
+
+/* ---------- CH15 chart views + markers ---------- */
+var ch15Views = {
+  support:{w:'SUPPORT · WHY PRICE BOUNCES AT MARKERS 1 & 2', c:'var(--market)',
+    p:'A support level is a price where buyers won before. When price returns there, three groups buy at the same place: past buyers defend their entry, new buyers see a "discount" that already proved itself once, and short sellers buy to close and bank profits. Three groups buying at one price = the bounce. Nothing magical — just memory plus money.',
+    sup:1, res:.25, tug:0},
+  resistance:{w:'RESISTANCE · WHY PRICE STALLS AT MARKERS 3 & 4', c:'var(--loss)',
+    p:'Resistance is where sellers won before — and where earlier buyers are trapped in pain. As price climbs back: trapped buyers sell with relief ("thank god, breakeven!"), early buyers book profits, and fresh short sellers attack. Three groups selling at one price = the ceiling. The level "holds" because human pain is concentrated there.',
+    sup:.25, res:1, tug:0},
+  breakout:{w:'BREAKOUT & ROLE FLIP · MARKERS 5 & 6', c:'var(--mind)',
+    p:'A level breaks when one side simply runs out of traders — at marker 5, everyone who wanted to sell at that price has already sold, so even modest buying punches through. Then the old ceiling becomes the new floor (marker 6): those who missed the move buy the first pullback, and trapped short sellers must buy back to escape. The pain switched sides — so the level switched roles.',
+    sup:.25, res:1, tug:0},
+  tug:{w:'THE TUG OF WAR · THE ONE QUESTION THAT MATTERS', c:'var(--market)',
+    p:'At every price, ask: who is in more pain right now, and what will they be FORCED to do about it? Forced actions — stop-losses triggering, margin calls, panicked exits — move markets far more than opinions do. Reading a chart this way turns squiggles into a crowd of people you can understand.',
+    sup:.6, res:.6, tug:1}
+};
+var ch15Marks = {
+  s1:{w:'MARKER 1 · FIRST BOUNCE', c:'var(--market)', p:'Sellers pushed price down — and then buying appeared with force. Someone decided this price is value. A memory has just been created in thousands of minds: "buyers live here."'},
+  s2:{w:'MARKER 2 · SUPPORT CONFIRMED', c:'var(--market)', p:'Price returns to the same area — and bounces again. The memory becomes a belief. Traders who missed the first bounce were waiting here with orders. Belief + orders = a level.'},
+  r1:{w:'MARKER 3 · FIRST REJECTION', c:'var(--loss)', p:'The rally hits a price where many traders bought long ago and then suffered. Their relief-selling ("finally, my money back!") plus profit-taking stops the advance cold.'},
+  r2:{w:'MARKER 4 · RESISTANCE CONFIRMED', c:'var(--loss)', p:'Second attempt, same ceiling. But look closely: the drop after this rejection is smaller than the last one. Sellers are being absorbed. The trapped crowd above is thinning out.'},
+  bo:{w:'MARKER 5 · THE BREAKOUT', c:'var(--mind)', p:'Third push — and almost no sellers left. Price slices through. Now a NEW crowd is trapped: everyone who shorted the "obvious ceiling". Their forced buying becomes fuel for the rally.'},
+  rt:{w:'MARKER 6 · THE ROLE FLIP', c:'var(--mind)', p:'Price pulls back to the old ceiling — and bounces. Old resistance is now support: breakout-missers buy their second chance, trapped shorts buy their escape. Same line on the chart; completely different people standing on it.'}
+};
+function ch15SetView(v){
+  $$('#ch15-views button').forEach(function(b){ b.classList.toggle('on', b.dataset.v===v); });
+  var d = ch15Views[v];
+  $('#ch15-supzone').style.opacity = d.sup; $('#ch15-suplbl').style.opacity = d.sup;
+  $('#ch15-reszone').style.opacity = d.res; $('#ch15-reslbl').style.opacity = d.res;
+  $('#ch15-tuggroup').style.opacity = d.tug;
+  $('#ch15-caption').innerHTML = '<span class="who" style="color:'+d.c+'">'+d.w+'</span><p>'+d.p+'</p>';
+}
+$$('#ch15-views button').forEach(function(b){
+  b.addEventListener('click', function(){ ch15SetView(b.dataset.v); });
+});
+$$('#ch15-markers .mk').forEach(function(g){
+  var act = function(){
+    var d = ch15Marks[g.dataset.k];
+    $('#ch15-caption').innerHTML = '<span class="who" style="color:'+d.c+'">'+d.w+'</span><p>'+d.p+'</p>';
+  };
+  g.addEventListener('click', act);
+  g.addEventListener('keydown', function(ev){ if(ev.key==='Enter'||ev.key===' '){ev.preventDefault(); act();} });
+  g.style.cursor='pointer';
+});
+
+/* ---------- CH16 commitment tracker ---------- */
+function ch16Update(){
+  var n = $$('.ch16-box:checked').length;
+  $('#ch16-fill').style.width = (n/9*100)+'%';
+  var label = 'Committed: '+n+' / 9';
+  if(n===9) label += ' — that\'s the whole method. Now the hard part: keeping it on a red day.';
+  else if(n>=5) label += ' — more than most traders ever commit to.';
+  $('#ch16-count').textContent = label;
+}
+$$('.ch16-box').forEach(function(b){ b.addEventListener('change', ch16Update); });
+
+/* ---------- QUIZ ---------- */
+var QUIZ = [
+  {q:'According to Douglas, what separates the consistent winners from everyone else?',
+   o:['Better indicators','Faster access to news','Mental discipline and emotional control','Bigger starting capital'], a:2,
+   e:'Ch 1: tools and information are available to everyone. The scarce resource is a trained mind.'},
+  {q:'Price starts falling right after you buy. The book\'s explanation?',
+   o:['The market is wrong and will correct','Sellers currently have more force than buyers — nothing more','Someone is manipulating it against you','Bad luck'], a:1,
+   e:'Ch 3: price is a vote. If it falls, the sellers\' side of the vote is stronger right now. The market is "always right" because it holds the money.'},
+  {q:'The biggest psychological difference between a market trade and a casino bet?',
+   o:['Casinos are illegal in most places','A casino bet ends by itself; a trade only ends when YOU end it','Market odds are better','There is no real difference'], a:1,
+   e:'Ch 4–5: no fixed stake, no fixed payout, no natural ending. You must supply the ending yourself — in advance.'},
+  {q:'Why do most traders avoid writing their own trading rules?',
+   o:['Rules don\'t work in a changing market','Rules are only for beginners','Rules create responsibility — and self-blame is more painful than losing','They can\'t think of any'], a:2,
+   e:'Ch 6: without rules you can blame the news, the tips, the "operators". With rules, every broken rule points at exactly one person.'},
+  {q:'"Great news came out and the price fell." The best explanation?',
+   o:['Markets are irrational, so analysis is useless','Everyone who believed the news had already bought — no buyers were left','The news must have been fake','A computer glitch'], a:1,
+   e:'Ch 7: reasons don\'t move prices; orders do. When the last buyer has bought, any news — even great news — can only be sold into.'},
+  {q:'In chapters 9–10, what does fear do to your perception?',
+   o:['Sharpens it — fear increases focus','Narrows it — you literally see fewer options','Nothing measurable','Improves it, but only for experienced traders'], a:1,
+   e:'Ch 10: fear pushes the mind into threat-detection mode. It then helps create the very outcome it dreads — the self-fulfilling loop.'},
+  {q:'The healthiest response to a painful loss, per chapters 13–14?',
+   o:['Take a quick revenge trade to win it back','Stop trading forever','Drain its charge: extract the cause, turn it into a rule','Never think about it again'], a:2,
+   e:'Ch 13: the event can\'t change, but its emotional charge can. A loss converted into a rule stops driving your future decisions.'},
+  {q:'After a real breakout, old resistance often becomes new support mainly because…',
+   o:['Chart lines have natural magnetism','The traders in pain switched sides','Exchanges enforce those levels','It\'s pure coincidence'], a:1,
+   e:'Ch 15: breakout-missers buy the retest, trapped shorts buy to escape. Same price line — completely different crowd standing on it.'},
+  {q:'What does Douglas say to master FIRST?',
+   o:['As many markets and timeframes as possible','One repeatable market behaviour, until it\'s boring','Options, futures and spot simultaneously','News-based trading'], a:1,
+   e:'Ch 16: depth before breadth. One pattern mastered deeply builds real confidence and prevents information overload.'},
+  {q:'The book\'s final message: your long-term profits are ultimately capped by…',
+   o:['Your broker\'s commission structure','Market volatility','Your internet speed','Your own self-valuation — what you believe you deserve'], a:3,
+   e:'Ch 17: traders with hidden self-worth conflicts find creative ways to give money back. The last frontier is identity, not strategy.'}
+];
+var quizArea = $('#quiz-area'), score = 0, answered = 0;
+QUIZ.forEach(function(item, qi){
+  var div = document.createElement('div'); div.className='q';
+  var h = document.createElement('h4');
+  h.innerHTML = '<span class="qn">Q'+(qi+1)+'</span>' + item.q;
+  div.appendChild(h);
+  var opts = document.createElement('div'); opts.className='opts';
+  item.o.forEach(function(opt, oi){
+    var b = document.createElement('button'); b.className='opt'; b.textContent = opt;
+    b.addEventListener('click', function(){
+      if(div.dataset.done) return;
+      div.dataset.done = '1'; answered++;
+      var kids = opts.children;
+      for(var k=0;k<kids.length;k++){ kids[k].disabled = true; }
+      kids[item.a].classList.add('correct');
+      if(oi===item.a){ score++; } else { b.classList.add('wrong'); }
+      exp.classList.add('show');
+      if(answered===QUIZ.length){
+        var msg = score>=9 ? 'You could teach this book.' : score>=7 ? 'Solid — revisit the chapters you missed above.' : score>=5 ? 'The foundations are in. Part III deserves a re-read.' : 'Scroll back up — the market charges much more for these lessons than a re-read does.';
+        $('#quiz-score').innerHTML = 'FINAL SCORE: <b style="color:var(--market)">'+score+' / '+QUIZ.length+'</b> — '+msg;
+      }
+    });
+    opts.appendChild(b);
+  });
+  div.appendChild(opts);
+  var exp = document.createElement('div'); exp.className='exp'; exp.textContent = item.e;
+  div.appendChild(exp);
+  quizArea.appendChild(div);
+});
+})();
+</script>
+</body>
+</html>
